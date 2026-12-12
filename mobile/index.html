@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f2f3f5">
+  <meta name="description" content="Academic OS: günlük işler ve çalışma kaydı.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://lhpcoabktuytafrmxjux.supabase.co wss://lhpcoabktuytafrmxjux.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="icon" href="./assets/logo-32.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>Academic OS</title>
+  <script src="./vendor/supabase.js" defer></script>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="topbar"><a class="brand" href="./"><img src="./assets/logo-32.png" width="28" height="28" alt=""><span>Academic OS</span></a><span class="eyebrow">MOBİL</span><button id="account-button" class="avatar" hidden aria-label="Hesap ve uygulama ayarları">AO</button></header>
+    <main>
+      <section id="login-screen" class="login-screen">
+        <div class="login-mark"><img src="./assets/logo.png" width="72" height="72" alt=""></div>
+        <p class="eyebrow">GÜNÜN, ELİNİN ALTINDA</p>
+        <h1>Buradan devam et.</h1>
+        <p class="lead">İşlerini hızlıca ekle.<br>Yaptıklarını unutmadan kaydet.</p>
+        <form id="login-form" class="login-form">
+          <label for="email">E-posta</label><input id="email" type="email" autocomplete="username" inputmode="email" required placeholder="E-posta adresin">
+          <label for="password">Şifre</label><input id="password" type="password" autocomplete="current-password" required placeholder="Uygulama hesabının şifresi">
+          <button id="login-button" type="submit" class="primary">Giriş yap <span aria-hidden="true">↗</span></button>
+          <p id="login-error" class="error" role="alert"></p>
+        </form>
+        <p class="small muted">Uygulama için oluşturduğun e-posta ve şifreyi kullan.</p>
+      </section>
+      <section id="workspace" hidden>
+        <div class="heading"><div><p id="date-label" class="eyebrow"></p><h1 id="page-title">Bugün</h1></div><button id="sync-button" class="icon-button" aria-label="Şimdi eşitle">↻</button></div>
+        <div class="sync-line"><span id="sync-dot" class="status-dot"></span><span id="sync-status" role="status">Hazırlanıyor…</span></div>
+        <div id="conflicts" class="conflicts" aria-live="polite"></div>
+        <section id="tasks-section">
+          <div class="summary-card"><div><span class="eyebrow">BİR SONRAKİ ADIM</span><p id="next-task">Yeni bir iş ekle.</p></div><span id="open-count" class="count-bubble">0</span></div>
+          <form id="task-form" class="quick-form">
+            <label class="sr-only" for="task-title">Yeni görev</label><div class="quick-row"><input id="task-title" maxlength="1000" placeholder="Yapacağın işi yaz…" autocomplete="off" required><button type="submit" class="add-button" aria-label="Görevi ekle">+</button></div>
+            <div class="quick-options"><label for="task-list" class="sr-only">Görev listesi</label><select id="task-list"><option value="genel">Genel</option></select><button type="button" id="new-list-button" class="text-button">+ Liste</button><label for="task-date" class="sr-only">Son tarih, isteğe bağlı</label><input id="task-date" type="date" title="Son tarih, isteğe bağlı" aria-label="Son tarih, isteğe bağlı"></div>
+          </form>
+          <div class="section-heading"><h2 id="task-list-heading">Bugün ve bekleyenler</h2><span class="muted small" id="task-count"></span></div>
+          <div id="task-list-items" class="task-list"></div>
+          <details id="completed-tasks" class="completed"><summary>Tamamlananlar <span id="done-count">0</span></summary><div id="done-items" class="task-list"></div></details>
+        </section>
+        <section id="journal-section" hidden>
+          <div class="journal-summary"><div><span class="eyebrow">KAYDETTİĞİN ÇALIŞMA</span><p id="journal-total">0 dk</p></div><label class="sr-only" for="journal-date">Günlük tarihi</label><input id="journal-date" type="date" required></div>
+          <form id="activity-form" class="activity-form"><label for="activity-input">Bugün ne yaptın?</label><textarea id="activity-input" rows="2" maxlength="1100" placeholder="30 dk kontrol çalıştım" required></textarea><p class="small muted">Saat aralığı da olur: 10:30–11:15 soru çözdüm</p><div id="activity-link" class="linked-task" hidden></div><button type="submit" class="primary">Çalışmayı kaydet <span aria-hidden="true">↗</span></button><p id="activity-error" class="error" role="alert"></p></form>
+          <div class="section-heading"><h2>Günün kayıtları</h2></div><div id="activity-items" class="activity-list"></div>
+        </section>
+      </section>
+    </main>
+    <nav id="bottom-nav" class="bottom-nav" hidden aria-label="Ana gezinme"><button data-tab="today" class="active" aria-current="page"><span aria-hidden="true">⌂</span>Bugün</button><button data-tab="tasks"><span aria-hidden="true">☑</span>Tüm işler</button><button data-tab="journal"><span aria-hidden="true">▤</span>Günlük</button></nav>
+    <p id="toast" class="toast" role="status" hidden></p>
+  </div>
+  <dialog id="account-dialog"><form method="dialog" class="dialog-heading"><h2>Hesabın</h2><button class="icon-button" aria-label="Kapat">×</button></form><p id="account-email"></p><p class="small muted">Bu cihazdaki kayıtların bu hesaba bağlıdır.</p><button id="install-button" class="secondary" hidden>Ana ekrana ekle</button><button id="logout-button" class="secondary">Bu cihazdan çıkış yap</button><p class="small muted">Çıkışta bu cihazın kişisel önbelleği temizlenir.</p></dialog>
+  <dialog id="list-dialog"><form id="list-form"><div class="dialog-heading"><h2>Yeni liste</h2><button type="button" id="close-list" class="icon-button" aria-label="Kapat">×</button></div><label for="list-name">Liste adı</label><input id="list-name" maxlength="80" required placeholder="Örneğin: Dersler"><button class="primary" type="submit">Listeyi oluştur</button></form></dialog>
+  <noscript>Academic OS için tarayıcında JavaScript açık olmalı.</noscript>
+</body>
+</html>

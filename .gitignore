@@ -61,3 +61,6 @@ __pycache__/
 /data/agent/
 !examples/planner-proposal.json
 !app/src/main/resources/agent-guide/planner-proposal.json
+
+# Mobile browser test screenshots
+/mobile/test-artifacts/

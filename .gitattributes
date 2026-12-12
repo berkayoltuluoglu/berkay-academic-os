@@ -10,3 +10,5 @@
 # Binary files should be left untouched
 *.jar           binary
 
+# Preserve the verified third-party browser bundle byte-for-byte.
+/mobile/vendor/supabase.js -text -diff -whitespace linguist-vendored

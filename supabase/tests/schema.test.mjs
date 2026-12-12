@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+
+// Optional isolated test dependency; this is not an application dependency.
+const { PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+
+test('Academic OS Supabase migration and access rules', { timeout: 60000 }, async (t) => {
+  const db = await PGlite.create();
+  const userA = '11111111-1111-4111-8111-111111111111';
+  const userB = '22222222-2222-4222-8222-222222222222';
+  let created, edited, deleted;
+  const operation = randomUUID();
+  const payload = { id: 'legacy-task', title: 'Kontrol sistemleri çalış', status: 'Bekliyor' };
+  const apply = (kind, id, value, version, operationId = randomUUID(), isDeleted = false) =>
+    db.query('select public.aos_apply_change($1,$2,$3::jsonb,$4,$5::uuid,$6) as result',
+      [kind, id, JSON.stringify(value), version, operationId, isDeleted]).then(r => r.rows[0].result);
+  async function asRole(role, actor, fn) {
+    assert.ok(['anon', 'authenticated'].includes(role));
+    await db.exec(`set role ${role}`);
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [actor || '']);
+    try { return await fn(); }
+    finally { await db.exec("reset role; reset request.jwt.claim.sub;"); }
+  }
+  const rejectsCode = (fn, code) => assert.rejects(fn, error => error.code === code);
+  try {
+    // Supabase owns these objects. Tests emulate only the Auth contract in a
+    // disposable database; they never contact the hosted project.
+    await db.exec(`
+      create role anon nologin; create role authenticated nologin;
+      create schema auth; create table auth.users(id uuid primary key);
+      create function auth.uid() returns uuid language sql stable as
+        $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+      grant usage on schema auth to anon, authenticated;
+      insert into auth.users values ('${userA}'), ('${userB}');
+    `);
+    const migration = await readFile(new URL('../migrations/20261212090000_initial_sync.sql', import.meta.url), 'utf8');
+    await db.exec(migration);
+
+    await t.test('migration installs and read-only verification SQL runs', async () => {
+      const checks = await db.exec(await readFile(new URL('../verify.sql', import.meta.url), 'utf8'));
+      assert.equal(checks[0].rows[0].aos_backend_version.schema_version, 1);
+      assert.equal(checks[1].rows[0].rls_enabled, true);
+      assert.deepEqual(checks[2].rows[0], { signed_in_can_read: true, anonymous_can_read: false,
+        direct_insert_allowed: false, direct_update_allowed: false, direct_delete_allowed: false });
+    });
+    await t.test('anonymous callers can read the version but no records or mutation endpoint', async () => {
+      await asRole('anon', '', async () => {
+        assert.equal((await db.query('select public.aos_backend_version() as v')).rows[0].v.schema_version, 1);
+        await rejectsCode(() => db.query('select * from public.aos_records'), '42501');
+        await rejectsCode(() => apply('task', 'x', { title: 'x' }, 0), '42501');
+      });
+    });
+    await t.test('authenticated role still requires a user identity', async () => {
+      await asRole('authenticated', '', () => rejectsCode(() => apply('task', 'x', { title: 'x' }, 0), '42501'));
+    });
+    await t.test('new records retain Java IDs and server-assigned ownership/version', async () => {
+      created = await asRole('authenticated', userA, () => apply('task', 'legacy-task', payload, 0, operation));
+      assert.equal(created.entity_id, 'legacy-task'); assert.equal(created.user_id, userA);
+      assert.equal(created.row_version, 1); assert.equal(created.is_deleted, false);
+    });
+    await t.test('retrying an operation does not write twice', async () => {
+      const retry = await asRole('authenticated', userA, () => apply('task', 'legacy-task', payload, 0, operation));
+      assert.deepEqual(retry, created);
+      assert.equal((await db.query('select count(*)::int as n from public.aos_records')).rows[0].n, 1);
+    });
+    await t.test('operation IDs cannot be reused with different content', async () => {
+      await asRole('authenticated', userA, () => rejectsCode(
+        () => apply('task', 'legacy-task', { title: 'different' }, 0, operation), '22023'));
+    });
+    await t.test('a second user cannot read the first user records', async () => {
+      const rows = await asRole('authenticated', userB, () => db.query('select * from public.aos_records'));
+      assert.equal(rows.rows.length, 0);
+    });
+    await t.test('the same legacy ID can be used independently by different users', async () => {
+      const other = await asRole('authenticated', userB, () => apply('task', 'legacy-task', { title: 'B task' }, 0));
+      assert.equal(other.user_id, userB); assert.equal(other.row_version, 1);
+      const rows = await asRole('authenticated', userA, () => db.query('select payload from public.aos_records'));
+      assert.equal(rows.rows.length, 1); assert.deepEqual(rows.rows[0].payload, payload);
+    });
+    await t.test('payload fields cannot spoof the owner', async () => {
+      const record = await asRole('authenticated', userB, () =>
+        apply('task', 'spoof', { title: 'B record', user_id: userA }, 0));
+      assert.equal(record.user_id, userB);
+    });
+    await t.test('clients cannot bypass RPC with direct writes', async () => {
+      await asRole('authenticated', userA, async () => {
+        await rejectsCode(() => db.query("update public.aos_records set payload = '{}'"), '42501');
+        await rejectsCode(() => db.query('delete from public.aos_records'), '42501');
+        await rejectsCode(() => db.query('insert into public.aos_records default values'), '42501');
+        await rejectsCode(() => db.query('select * from aos_private.operation_receipts'), '42501');
+        await rejectsCode(() => db.query("select nextval('aos_private.change_sequence')"), '42501');
+      });
+    });
+    await t.test('edits increment server version and delta cursor', async () => {
+      edited = await asRole('authenticated', userA, () =>
+        apply('task', 'legacy-task', { ...payload, status: 'Tamamlandı' }, 1));
+      assert.equal(edited.row_version, 2); assert.ok(edited.change_seq > created.change_seq);
+    });
+    await t.test('stale edits fail instead of overwriting newer content', async () => {
+      await asRole('authenticated', userA, () => rejectsCode(() => apply('task', 'legacy-task', payload, 1), '40001'));
+      assert.equal((await db.query('select payload from public.aos_records where user_id=$1 and entity_id=$2',
+        [userA, 'legacy-task'])).rows[0].payload.status, 'Tamamlandı');
+    });
+    await t.test('retry receipts remain stable after a later edit', async () => {
+      assert.deepEqual(await asRole('authenticated', userA,
+        () => apply('task', 'legacy-task', payload, 0, operation)), created);
+    });
+    await t.test('deletion leaves an empty tombstone visible to delta readers', async () => {
+      deleted = await asRole('authenticated', userA, () => apply('task', 'legacy-task', {}, 2, randomUUID(), true));
+      assert.equal(deleted.row_version, 3); assert.equal(deleted.is_deleted, true);
+      assert.deepEqual(deleted.payload, {});
+      const delta = await asRole('authenticated', userA,
+        () => db.query('select * from public.aos_records where change_seq > $1 order by change_seq', [edited.change_seq]));
+      assert.equal(delta.rows.length, 1); assert.equal(delta.rows[0].is_deleted, true);
+    });
+    await t.test('stale offline writes cannot resurrect a deleted record', async () => {
+      await asRole('authenticated', userA, () => rejectsCode(() => apply('task', 'legacy-task', payload, 2), '40001'));
+    });
+    await t.test('list and manual activity payloads are supported', async () => {
+      await asRole('authenticated', userA, async () => {
+        assert.equal((await apply('task_list', 'genel', { id: 'genel', name: 'Genel' }, 0)).entity_id, 'genel');
+        assert.equal((await apply('activity', 'activity-1', { title: 'Kontrol çalıştım', minutes: 30,
+          date: '2026-12-12', start: '', end: '', taskId: '', focusId: '' }, 0)).entity_kind, 'activity');
+      });
+    });
+    await t.test('malformed, oversized and mismatched payloads are rejected', async () => {
+      await asRole('authenticated', userA, async () => {
+        for (const [kind, id, value, version] of [
+          ['unknown', 'x', { title: 'x' }, 0], ['task', '../x', { title: 'x' }, 0],
+          ['task', 'x', {}, 0], ['task', 'x', [], 0], ['task', 'x', null, 0],
+          ['task', 'x', { title: 'x', id: 'different' }, 0],
+          ['task', 'x', { title: 'x' }, -1], ['task_list', 'x', { name: '' }, 0],
+          ['task', 'x', { title: 'x', content: 'a'.repeat(66000) }, 0],
+        ]) await rejectsCode(() => apply(kind, id, value, version), '22023');
+        await rejectsCode(() => apply('task', 'missing', {}, 0, randomUUID(), true), '22023');
+        await rejectsCode(() => apply('task', 'missing', { title: 'x' }, 1), '40001');
+      });
+    });
+  } finally { await db.close(); }
+});

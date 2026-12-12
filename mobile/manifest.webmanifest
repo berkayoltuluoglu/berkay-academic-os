@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Academic OS",
+  "short_name": "Academic OS",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdfdfd",
+  "theme_color": "#f2f3f5",
+  "icons": [
+    { "src": "./assets/logo-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "./assets/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
