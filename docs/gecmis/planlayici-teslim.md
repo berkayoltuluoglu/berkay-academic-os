@@ -1,6 +1,10 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Haftalık planlayıcı çalışma raporu
 
-7 Kasım 2026. Görev kaynağı: `prompts/haftalik-planlayici-odak-ai.md`.
+7 Kasım 2026. Görev kaynağı: `docs/gecmis/planlayici-ilk-istek.md`.
 Kullanıcının son talimatı: commit ve push kullanıcıda; mevcut çalışma ağacı korunur.
 
 ## Aşama 0
@@ -95,7 +99,7 @@ Aynı kılavuzlar uygulama kaynaklarına ve Linux/Windows paketlerine eklenir; p
 mevcut kullanıcı kılavuzunun üstüne yazılmaz. Kılavuzdaki gerçek JSON örneği CLI validate testinden geçer.
 Temiz bağlamlı ayrı ajan, yalnızca AGENTS.md ve CLI çıktılarını okuyarak iki blokluk öneri
 oluşturdu, doğruladı ve gönderdi: valid=true, stale=false, pending.
-Ayrıntı: `docs/agent-acceptance.md`. Bu deneme bağımsız bir Claude Code kurulumu değildir.
+Ayrıntı: `docs/gecmis/ajan-kabul.md`. Bu deneme bağımsız bir Claude Code kurulumu değildir.
 
 ## Son doğrulama ve sınırlar
 
@@ -185,7 +189,7 @@ Doğru çalıştığı doğrulananlar: `AFTER_DEADLINE`, `NOT_FOUND`, `CONFLICT`
 - CLI ve kılavuzlar yeni sonucu ve hata kodlarını açıklar; paketli kılavuzlar kaynakla aynı tutulur.
 - Testler sabit saat ve geçici profiller kullanır. Geçmiş gün, hafta sınırı, saniyeli/ızgara dışı başlangıç,
   süre, ileri haftaya taşıma, kabulde yeniden denetim ve boş/yerleşemeyen/karışık havuz kapsanır.
-- Tasarım incelemesi: `docs/design-review.md`, `docs/design/planner-silver.svg`,
+- Tasarım incelemesi: `docs/gecmis/tasarim-incelemesi.md`, `docs/design/planner-silver.svg`,
   `docs/design/today-compact-silver.svg`. Kullanıcının seçtiği gümüş görünüm korunur;
   bu görseller öneridir, üretim ekranlarının düzeni değiştirilmedi.
 
@@ -216,7 +220,7 @@ Arayüz sonrası son doğrulama: `./gradlew :app:test :app:installDist --offline
 Önceki arayüz testleri geçici profille çalışsa da kullanıcının `DISPLAY` ekranına gerçek uygulama
 pencereleri açıyordu. Kullanıcı bu davranışı istemedi. Artık standart test komutunda JavaFX testleri
 varsayılan kapalıdır; yalnızca `-PguiTests=true` ile açıkça seçilir. Linux'ta bu seçim ayrı sanal
-ekranda kullanılmalıdır; komut `docs/testing.md` içindedir. Windows CI ayrı test makinesinde açıkça seçer.
+ekranda kullanılmalıdır; komut `docs/simdi/testler.md` içindedir. Windows CI ayrı test makinesinde açıkça seçer.
 Uygulamanın normal açılış/bildirim davranışı değiştirilmedi. Penceresiz `test` ve `installDist` başarılı;
 arayüz testleri bu doğrulamada bilerek atlandı.
 
@@ -224,6 +228,6 @@ arayüz testleri bu doğrulamada bilerek atlandı.
 
 Kullanıcının `#432523`, `#633a30`, `#8a5a44`, `#bb895a`, `#d4bc6a` paleti native CSS'e eklendi.
 Gümüş/beyaz zemin korunur; seçili menü, ana eylem, ders/çalışma blokları, odak ve hafta özeti sıcak vurgular alır.
-Açık/koyu temanın metin–zemin eşleşmeleri ayrı seçildi; örnek kontrast ölçümleri `docs/design-review.md` içindedir.
-Finansın ayrı HTML stili değiştirilmedi. `docs/remaining-work.md` güncel eksikleri önceliklendirir.
+Açık/koyu temanın metin–zemin eşleşmeleri ayrı seçildi; örnek kontrast ölçümleri `docs/gecmis/tasarim-incelemesi.md` içindedir.
+Finansın ayrı HTML stili değiştirilmedi. `docs/gecmis/kalan-isler-2026-11-13.md` güncel eksikleri önceliklendirir.
 CSS, JavaFX ayrıştırıcısıyla DISPLAY/Wayland bağlantısı olmadan kontrol edildi; masaüstünde test penceresi açılmadı.

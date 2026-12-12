@@ -1,8 +1,12 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Görev: Berkay Academic OS — Dinamik Haftalık Planlayıcı, İşlevsel Odak Modu ve Dış AI Ajanlarına Açık Planlama Arayüzü
 
 Sen bu depoda çalışan kıdemli bir Java/JavaFX geliştiricisisin. Depo: `/home/berkay/projects/berkay-academic-os`. Kullanıcı (Berkay) uygulamayı günlük planlama için kullanmak istiyor, ancak mevcut sürüm onu "form dolduruyormuş gibi" hissettiriyor. Aşağıdaki hedefleri **aşamalar halinde**, her aşamayı test ederek ve çalışır durumda bırakarak gerçekleştir.
 
-Başlamadan önce `berkay-academic-os-road-map.md` dosyasının **0. bölümünü** (özellikle 0.1, 0.14–0.19) ve `packaging/README.md` dosyasını oku. Proje geçmişi ve kesinleşmiş kararlar oradadır.
+Başlamadan önce `docs/gecmis/yol-haritasi-2026-11-13.md` dosyasının **0. bölümünü** (özellikle 0.1, 0.14–0.19) ve `docs/gecmis/paketleme-surum-gecmisi.md` dosyasını oku. Proje geçmişi ve kesinleşmiş kararlar oradadır.
 
 ---
 
@@ -13,7 +17,7 @@ Başlamadan önce `berkay-academic-os-road-map.md` dosyasının **0. bölümün�
 3. Classroom ödevlerinin ve yapılacak işlerin **son tarihlerini basitçe görüp** haftalık programda **istediği yere ekleyebilmeli** (sürükle-bırak).
 4. Planlamayı onun yerine bir **AI** yapabilmeli. Ancak **uygulamanın içinde LLM çalışmayacak**; kullanıcı yerel model kurmaktan vazgeçti. Bunun yerine kullanıcı, Claude Code (Opus 5.5) veya Codex (GPT Sol 6.1) gibi **dış kodlama/ajan araçlarına** uygulamayı "öğretecek". Bu ajanlar uygulamanın verisini okuyup kullanıcının programını hazırlayacak. Bunun için:
    - Uygulama, ajanların güvenle kullanabileceği **komut satırı arayüzü ve öneri kutusu** sunmalı.
-   - Uygulamayla birlikte ajanların okuyacağı bir **kullanım kılavuzu** (`AGENTS.md` + komut başvurusu) gelmeli.
+   - Uygulamayla birlikte ajanların okuyacağı bir **kullanım kılavuzu** (`docs/simdi/ajan/AGENTS.md` + komut başvurusu) gelmeli.
    - Form alanları arka plana alınmalı. Ana ekranda yalnızca kullanıcının düzenleyeceği kısımlar görünmeli. Ayrıntıları ajan doldurabilir.
 
 Tasarım ilkesi: **"Önce doğrudan manipülasyon, form en son çare."** Her işlem fareyle (sürükle, boyutlandır, tıkla-yaz) ve klavyeyle yapılabilmeli. Ayrıntı alanları modal pencerede değil, seçili öğenin yan panelinde (inspector) olmalı ve otomatik kaydedilmeli.
@@ -150,7 +154,7 @@ Tasarım ilkesi: **"Önce doğrudan manipülasyon, form en son çare."** Her iş
 
 ### 4.3 Dış AI ajanlarına açık planlama arayüzü ("formlar arka plana")
 
-**Kullanım senaryosu:** Kullanıcı terminalde Claude Code veya Codex açar ve "Bu haftayı finallere göre planla, cuma akşamı boş kalsın" der. Ajan önce `AGENTS.md` dosyasını okur, sonra uygulamanın CLI'ı ile haftayı ve havuzu okur, bir öneri hazırlayıp gönderir. Kullanıcı öneriyi uygulamanın haftalık ekranında görür ve onaylar. Uygulamanın içinde hiçbir model çalışmaz; uygulama yalnızca **güvenli bir arayüz ve iyi bir kılavuz** sağlar.
+**Kullanım senaryosu:** Kullanıcı terminalde Claude Code veya Codex açar ve "Bu haftayı finallere göre planla, cuma akşamı boş kalsın" der. Ajan önce `docs/simdi/ajan/AGENTS.md` dosyasını okur, sonra uygulamanın CLI'ı ile haftayı ve havuzu okur, bir öneri hazırlayıp gönderir. Kullanıcı öneriyi uygulamanın haftalık ekranında görür ve onaylar. Uygulamanın içinde hiçbir model çalışmaz; uygulama yalnızca **güvenli bir arayüz ve iyi bir kılavuz** sağlar.
 
 **a) Komut katmanı (UI ve ajanlar aynı yolu kullanır)**
 - `PlannerService` (veya `planning` alt paketi) oluştur. Planlayıcının yaptığı her değişiklik **tipli komutlarla** yapılır. Önerilen asgari küme:
@@ -185,7 +189,7 @@ Tasarım ilkesi: **"Önce doğrudan manipülasyon, form en son çare."** Her iş
 - Eski/işlenmiş öneriler 30 gün sonra arşivlenir. Profil yedeği öneri klasörünü içerir ve doğrular.
 
 **d) Ajan kılavuzu (uygulamayı ajana "öğreten" belge)**
-- Depo köküne `AGENTS.md` ve aynı içerikle `CLAUDE.md` (veya `CLAUDE.md` içinden `AGENTS.md`'ye yönlendirme) yaz. Paketli kurulumun profil klasörüne de bir kopya koy. Böylece ajan, kullanıcının profil klasöründe açıldığında da kılavuzu bulur.
+- Depo köküne `docs/simdi/ajan/AGENTS.md` ve aynı içerikle `docs/simdi/ajan/CLAUDE.md` (veya `docs/simdi/ajan/CLAUDE.md` içinden `docs/simdi/ajan/AGENTS.md`'ye yönlendirme) yaz. Paketli kurulumun profil klasörüne de bir kopya koy. Böylece ajan, kullanıcının profil klasöründe açıldığında da kılavuzu bulur.
 - İçerik (kısa, örnekli, ajanın işini yapmasına yetecek kadar):
   1. Uygulamanın amacı, kullanıcının planlama tercihleri ve **altın kurallar**: JSON dosyalarını asla elle düzenleme, yalnızca CLI kullan; varsayılan yol öneridir; derslerin ve Google etkinliklerinin üzerine plan koyma; teslimden sonra çalışma planlama; tokenlara dokunma.
   2. Veri modeli sözlüğü: görev, ödev/sınav, ders saati, çalışma bloğu, havuz öğesi, kalan süre, kimlik biçimleri (`gc-`, `gw-`, UUID), bağlantı kuralları (bir blok ya göreve ya ödeve bağlanır).
@@ -229,8 +233,8 @@ Her aşama sonunda: tüm testler geçer, uygulama gerçek profille değil **geç
 - Kabul: `snapshot`/`pool`/`free-slots`/`schema`/`validate`/`propose`/`proposal-status` komutlarının JSON çıktıları için testler; geçici profille uçtan uca senaryo (CLI ile öneri gönder → uygulamada hayalet bloklar görünür → kısmi kabul → `proposal-status` sonucu doğru); uygulama açıkken CLI yazımında kilit/yenileme davranışı; `--apply` ayarı kapalıyken doğrudan yazımın reddedilmesi; token/sır dosyalarının hiçbir çıktıda bulunmaması; otomatik yerleştirme kuralları için birim testleri.
 
 **Aşama 6: Ajan kılavuzu ve gerçek ajan denemesi**
-- `AGENTS.md`/`CLAUDE.md`, öneri şeması açıklaması, örnekler, hazır istek metinleri.
-- Kabul: kılavuzdaki örnek öneri `validate` testinden geçer. Kılavuzu hiç görmemiş bir ajanın (mümkünse kendi oturumunun dışında temiz bir oturumda) yalnızca `AGENTS.md`'yi okuyarak geçici profilde bir haftalık öneri üretip gönderebildiği gösterilir. Bunu yapamadıysan raporda nedenini yaz. Ajanın takıldığı noktalar kılavuza geri eklenir.
+- `docs/simdi/ajan/AGENTS.md`/`docs/simdi/ajan/CLAUDE.md`, öneri şeması açıklaması, örnekler, hazır istek metinleri.
+- Kabul: kılavuzdaki örnek öneri `validate` testinden geçer. Kılavuzu hiç görmemiş bir ajanın (mümkünse kendi oturumunun dışında temiz bir oturumda) yalnızca `docs/simdi/ajan/AGENTS.md`'yi okuyarak geçici profilde bir haftalık öneri üretip gönderebildiği gösterilir. Bunu yapamadıysan raporda nedenini yaz. Ajanın takıldığı noktalar kılavuza geri eklenir.
 
 ---
 
@@ -251,12 +255,12 @@ Her aşama sonunda: tüm testler geçer, uygulama gerçek profille değil **geç
 ## 7. Teslim raporu (her aşama sonunda ve en sonda)
 
 Türkçe ve kısa:
-1. Ne yapıldı (kullanıcının göreceği davranış olarak; ajan arayüzü değiştiyse `AGENTS.md`'nin de güncellendiğini belirt).
+1. Ne yapıldı (kullanıcının göreceği davranış olarak; ajan arayüzü değiştiyse `docs/simdi/ajan/AGENTS.md`'nin de güncellendiğini belirt).
 2. Değişen/eklenen dosyalar.
 3. Test sonucu (toplam / başarısız / atlanan) ve elle denenen akışlar + ekran görüntüsü yolları.
 4. **Kendi eksiklerin ve sınırların:** Yapamadığın, test edemediğin, emin olmadığın veya varsayım yaptığın her şey. Örnek: "gerçek bir ajanla uçtan uca denenmedi", "Windows'ta sürükle-bırak denenmedi", "Türkçe tarih ayrıştırıcısı şu kalıpları anlamıyor". Bunları gizleme. Başarısız bir test varsa çıktısıyla birlikte bildir.
 5. Kullanıcıdan karar bekleyen sorular.
-6. `berkay-academic-os-road-map.md` dosyasının 0. bölümüne yeni bir alt bölüm (0.20 …) ekle ve en üstteki "Son durum" satırını güncelle.
+6. `docs/gecmis/yol-haritasi-2026-11-13.md` dosyasının 0. bölümüne yeni bir alt bölüm (0.20 …) ekle ve en üstteki "Son durum" satırını güncelle.
 
 ---
 

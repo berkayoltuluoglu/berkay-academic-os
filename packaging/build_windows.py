@@ -100,8 +100,9 @@ def main() -> None:
         shutil.rmtree(payload)
     payload.mkdir(parents=True)
     shutil.copy2(REPOSITORY / 'packaging/academic-os.cmd', payload / 'academic-os.cmd')
-    shutil.copytree(REPOSITORY / 'app/src/main/resources/agent-guide', payload / 'agent-guide')
-    shutil.copy2(REPOSITORY / 'packaging/WINDOWS.md', payload / 'WINDOWS.md')
+    shutil.copytree(REPOSITORY / 'docs/simdi/ajan', payload / 'agent-guide', ignore=shutil.ignore_patterns('prompts'))
+    shutil.copy2(REPOSITORY / 'app/src/main/resources/agent-guide/planner-proposal.json', payload / 'agent-guide/planner-proposal.json')
+    shutil.copy2(REPOSITORY / 'docs/simdi/windows.md', payload / 'WINDOWS.md')
     (payload / 'app/lib').mkdir(parents=True)
     for jar in jars:
         shutil.copy2(jar, payload / 'app/lib' / jar.name)
@@ -138,7 +139,7 @@ def main() -> None:
                     prefix + 'PAYLOAD=' + str(payload), str(REPOSITORY / 'packaging/windows-setup.nsi')], env=environment, check=True)
     digest = sha256(installer)
     (output / (installer.name + '.sha256')).write_text(digest + '  ' + installer.name + '\n', encoding='ascii')
-    shutil.copy2(REPOSITORY / 'packaging/WINDOWS.md', output / f'BerkayAcademicOS-{version}-Windows-Kullanim.md')
+    shutil.copy2(REPOSITORY / 'docs/simdi/windows.md', output / f'BerkayAcademicOS-{version}-Windows-Kullanim.md')
     print(f'Installer: {installer}\nSHA-256: {digest}\nSize: {installer.stat().st_size / 1024 / 1024:.1f} MB')
 
 

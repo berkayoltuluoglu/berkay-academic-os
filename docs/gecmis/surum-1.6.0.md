@@ -1,13 +1,17 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Academic OS 1.6.0 — Windows güncellemeleri ve kaldırma
 
 13 Kasım 2026. Bu sürüm uygulama içinden yeni kararlı GitHub Release kontrolü, isteğe bağlı otomatik indirme,
 SHA-256 doğrulama, onaylı kurulum/yeniden başlatma ve kaldırma ekler.
 Kullanıcının onayladığı kahverengi komut simgeli logo uygulama başlığına, ana/odak penceresine,
 tepsiye, Windows EXE/kısayollarına, setup ve kaldırıcıya eklendi.
-İlk 1.6.0 geçişi elle yapılır. Kullanım ve yayınlama: [updates.md](updates.md), [Windows kılavuzu](../packaging/WINDOWS.md).
+İlk 1.6.0 geçişi elle yapılır. Kullanım ve yayınlama: [updates.md](../simdi/guncelleme-yayinlama.md), [Windows kılavuzu](../simdi/windows.md).
 
 Saat aralıklı sınav kaydı ve tarih bazlı ders iptalleri bu pakete eklendi. Kullanım ve veri geçişi:
-[Sınavlar ve ders iptalleri](exams-and-cancellations.md). Sınavlar sabit blok olarak planlayıcıya
+[Sınavlar ve ders iptalleri](../simdi/sinavlar-ders-iptalleri.md). Sınavlar sabit blok olarak planlayıcıya
 aktarılır; ders iptali yalnızca seçilen tarihleri etkiler. Gerçek kullanıcı kayıtlarına örnek eklenmez.
 
 ## Uygulanan davranış

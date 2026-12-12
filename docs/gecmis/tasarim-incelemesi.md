@@ -1,3 +1,7 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Gümüş arayüz: okunabilirlik ve kullanım düzeni
 
 10 Kasım 2026. Kullanıcının seçimi: mevcut gümüş görünümü korumak; okunabilirliği ve kullanım düzenini iyileştirmek.
@@ -47,8 +51,8 @@ dar pencerede yedi gün yatay kaydırılabilir.
 
 ## Görsel taslaklar
 
-- [Haftalık plan — geniş pencere](design/planner-silver.svg)
-- [Bugün — dar pencere](design/today-compact-silver.svg)
+- [Haftalık plan — geniş pencere](tasarim/planner-silver.svg)
+- [Bugün — dar pencere](tasarim/today-compact-silver.svg)
 
 Taslaklar örnek veri kullanır. Etkileşimli prototip değildir; panel, hiyerarşi ve metin düzenini gösterir.
 Ölçüler uygulama aşamasında gerçek JavaFX font ölçümleriyle ayarlanmalı.
@@ -119,7 +123,7 @@ Yeni tema motoru veya ağır görsel bağımlılık gerekmiyor. Finansın WebVie
 ## AOS-015 — Claude referansının JavaFX uyarlaması · 23 Kasım 2026
 
 `Shared link(1).zip` içindeki sıcak paletli `Yapilacaklar ve Gunluk.dc.html` kaynak alındı. Özgün referans
-[notes/design-references/aos-015-claude-reference.html](../notes/design-references/aos-015-claude-reference.html) içinde korunur.
+[notes/design-references/aos-015-claude-reference.html](../../notes/design-references/aos-015-claude-reference.html) içinde korunur.
 Modernist varyant yerine mevcut uygulamanın Poppins tipografisi ve gümüş–kahverengi paleti kullanıldı.
 
 Liste sütunu, 44 px hızlı giriş, kompakt görev satırları, kapalı tamamlananlar grubu ve sağ ayrıntı paneli

@@ -1,3 +1,7 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Kalan işler — 13 Kasım 2026
 
 Kaynak kodu ve güncel teslim notlarına göre sıralama. Bunlar bu renk güncellemesinde uygulanmış özellikler değildir.
@@ -17,5 +21,5 @@ Sesli kullanım sonraki kapsamdır. Uygulama içi model/LLM eklenmez; dış ajan
 Tamamlanan son işler: hafta/geçmiş gün/ızgara doğrulamaları, boş otomatik öneri sonucu,
 son 7 günlük geçmiş görünümü, sabit teslim şeridi, kapatılabilir ayrıntı paneli ve testlerde pencere açmanın
 varsayılan kapatılması. Native arayüze kullanıcının kahverengi–altın paleti eklendi.
-1.6.0 güncelleme/yayınlama akışı `docs/updates.md` içindedir.
+1.6.0 güncelleme/yayınlama akışı `docs/simdi/guncelleme-yayinlama.md` içindedir.
 Temaya uymayan finans HTML renkleri ayrıca ele alınabilir; finansın çalışma yapısını değiştirmek gerekmiyor.

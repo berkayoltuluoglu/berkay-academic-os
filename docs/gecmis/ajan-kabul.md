@@ -1,3 +1,7 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Temiz ajan kabul denemesi — 7 Kasım 2026
 
 Aşama 6 için çevre konuşmasını almayan ayrı bir ajan yalnızca AGENTS.md ve CLI çıktılarını okudu.

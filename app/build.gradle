@@ -39,6 +39,14 @@ application {
     mainClass = 'org.example.AppLauncher'
 }
 
+// Documentation is maintained centrally; preserve packaged agent resource names.
+tasks.named('processResources') {
+    from(rootProject.file('docs/simdi/ajan')) {
+        include 'AGENTS.md', 'CLAUDE.md', 'CLI.md'
+        into 'agent-guide'
+    }
+}
+
 tasks.named('test') {
     dependsOn tasks.named('installDist')
     useJUnitPlatform()

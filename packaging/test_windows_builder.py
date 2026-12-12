@@ -22,10 +22,11 @@ class WindowsBuilderTest(unittest.TestCase):
         fixtures = {
             'app/src/main/resources/config.json': json.dumps({'app': {'version': '1.5.1'}}),
             'packaging/academic-os.cmd': '@echo off\nrem CLI\n',
-            'packaging/WINDOWS.md': 'Windows ve ajan kılavuzu',
-            'app/src/main/resources/agent-guide/AGENTS.md': 'Planlama kuralları',
-            'app/src/main/resources/agent-guide/CLAUDE.md': 'AGENTS.md oku',
-            'app/src/main/resources/agent-guide/CLI.md': 'CLI başvurusu',
+            'docs/simdi/windows.md': 'Windows ve ajan kılavuzu',
+            'docs/simdi/ajan/AGENTS.md': 'Planlama kuralları',
+            'docs/simdi/ajan/CLAUDE.md': 'AGENTS.md oku',
+            'docs/simdi/ajan/CLI.md': 'CLI başvurusu',
+            'docs/simdi/ajan/prompts/not-packaged.md': 'Development-only prompt',
             'app/src/main/resources/agent-guide/planner-proposal.json': '{}',
             'data/tasks.json': 'PERSONAL_PROFILE_MUST_NOT_BE_PACKAGED',
         }
@@ -62,12 +63,16 @@ class WindowsBuilderTest(unittest.TestCase):
     def test_clean_build_contains_cli_guides_and_complete_file_hashes(self):
         self.build_payload()
         payload = self.payload
-        for name in ('academic-os.cmd', 'WINDOWS.md', 'agent-guide/AGENTS.md', 'agent-guide/CLI.md',
+        for name in ('academic-os.cmd', 'WINDOWS.md', 'agent-guide/AGENTS.md', 'agent-guide/CLAUDE.md', 'agent-guide/CLI.md', 'agent-guide/planner-proposal.json',
                      'BerkayAcademicOS.exe', 'runtime/bin/javaw.exe', 'app/lib/app-1.5.1.jar'):
             self.assertTrue((payload / name).is_file(), name)
         manifest = json.loads((payload / 'package-manifest.json').read_text())
         self.assertFalse(manifest['googleClientBundled'])
         self.assertFalse((payload / 'data').exists())
+        self.assertFalse((payload / 'agent-guide/prompts').exists())
+        for name in ('AGENTS.md', 'CLAUDE.md', 'CLI.md'):
+            self.assertEqual((self.repo / 'docs/simdi/ajan' / name).read_bytes(),
+                             (payload / 'agent-guide' / name).read_bytes())
         self.assertEqual(set(manifest['files']), {file.relative_to(payload).as_posix() for file in payload.rglob('*')
                                                 if file.is_file() and file.name != 'package-manifest.json'})
         for name, digest in manifest['files'].items():

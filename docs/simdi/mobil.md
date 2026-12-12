@@ -50,7 +50,7 @@ kayıtları da siler.
 Telefonun erişmesi ve PWA kurulumu için HTTPS barındırma gerekir. Bilgisayardaki
 `localhost` telefonun `localhost` adresi değildir. Statik yayında klasörün yalnızca
 çalışma dosyaları gerekir: HTML, CSS, JS/MJS, manifest, `assets/` ve `vendor/`.
-`tests/`, `test-artifacts/`, bu kılavuz ve yerel sunucu aracı yayımlanmamalıdır.
+`tests/`, `test-artifacts/`, geliştirme kılavuzları ve yerel sunucu aracı yayımlanmamalıdır.
 URL kök veya alt klasör olabilir; uygulama yolları görelidir. Chrome'da siteyi
 açıp menüden Ana ekrana ekle/Uygulamayı yükle seçilir. Uygulama içindeki kurulum
 düğmesi tarayıcı kurulum teklifi verdiğinde hesap menüsünde görünür.
@@ -82,18 +82,11 @@ doğrulandı. Giriş, hatalı parola, kayıt, HTML enjeksiyonunun engellenmesi,
 çevrimdışı yenileme, yeniden eşitleme, çakışma ve çıkış önbelleği sınanır.
 Yerel gerçek hesap girişi kullanıcı tarafından doğrulandı; gerçek Android kurulumu kullanıcı kabul adımıdır.
 
-## Sonraki bağlantılar
+## Kapsam sınırı
 
-Bu sürüm mevcut masaüstü JSON dosyalarını henüz Supabase'e aktarmıyor. Masaüstü
-bağdaştırıcısı, yerel işlem kuyruğunu korumalı planlama yazımlarına bağlamalıdır.
-Ders/ödev/sınav, odak sayacının süre kredileri ve telefon push bildirimleri bu
-ilk istemcide yoktur. Supabase projesi tek başına telefon hatırlatması göndermez;
-sunucu zamanlayıcısı, bildirim aboneliği ve gönderim fonksiyonu ayrıca gerekir.
-
-Kaynaklar:
-- https://supabase.com/docs/reference/javascript/auth-signinwithpassword
-- https://supabase.com/docs/reference/javascript/auth-onauthstatechange
-- https://web.dev/learn/pwa/installation
+Masaüstü kayıtlarının Supabase aktarımı, ders/ödev/sınav kapsamı, odak süreleri ve
+telefon bildirimleri henüz uygulanmadı. Açık işler [iş takibinde](../gelecek/is-takibi.md),
+APK ve kendi güncelleyicimiz [Android planında](../gelecek/android-apk.md) tutulur.
 
 ## GitHub Pages yayını
 
@@ -116,35 +109,3 @@ Bu akış GitHub Release, sürüm etiketi veya Windows kurulum paketi oluşturma
 ```sh
 gh workflow run mobile-pages.yml --repo berkayoltuluoglu/berkay-academic-os --ref master
 ```
-
-## Android APK ve GitHub üzerinden güncelleme kararı — 12 Aralık 2026
-
-Kullanıcının tercih ettiği sonraki dağıtım biçimi APK'dır. Amaç uygulama içindeki
-Güncellemeleri kontrol et / İndir ve güncelle düğmeleriyle yalnızca GitHub Releases
-üzerinden sürüm dağıtmak; ek bir güncelleme hizmetine veya Play Store'a ihtiyaç duymamaktır.
-Bu bölüm uygulama planıdır; Android projesi, APK ve güncelleyici henüz uygulanmadı.
-
-- Mevcut mobil arayüz APK içine paketlenecek. Capacitor adaydır; güncelleme kontrolü,
-  indirme ve Android kurulumuna geçiş uygulamanın kendi Android kodunda yapılacak.
-- Güncelleyici yalnızca bu herkese açık deponun Android yayınlarını sorgulayacak;
-  ürün içine GitHub tokenı konulmayacak. Sürüm ve yayın notları indirmeden önce gösterilecek.
-- Yayındaki sürüm bilgisi ile kurulu versionCode karşılaştırılacak. İndirilen APK'nın
-  SHA-256 değeri, uygulama kimliği, sürümü ve imzalama sertifikası kuruluma geçmeden doğrulanacak.
-  Tüm güncellemeler aynı uygulama kimliği ve korunup yedeklenen imzalama anahtarıyla üretilecek.
-- Gerekli kaynak izni kullanıcıya açıklanacak ve Android'in kurulum/onay ekranı açılacak.
-  Sessiz kurulum veya yeni sürüm için uygulamayı kaldırma gereksinimi tasarlanmayacak.
-- Android yayınları ayrı bir etiket/varlık sözleşmesiyle seçilecek. Mevcut Windows
-  güncelleyicisi releases/latest kullandığından Android yayını deponun latest sürümü
-  yapılmayacak; Android istemcisi uygun yayınları listeleyip kendi kanalını seçecek.
-  Kanal ayrımı her iki güncelleyici açısından doğrulanmadan APK yayını yapılmayacak.
-- Supabase hesap ve veri eşitleme için kalacak; APK güncelleme dağıtımına katılmayacak.
-  Masaüstü veri bağlantısı ve telefon hatırlatmaları ayrıca uygulanacak.
-
-Bu kararı kaydetmek veya kaynakları push etmek Release/tag oluşturmaz ve yeni bir
-masaüstü ya da mobil paket yayımlamaz.
-
-Kaynaklar:
-- https://docs.github.com/en/rest/releases/assets
-- https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()
-- https://developer.android.com/studio/publish/app-signing
-- https://developer.android.com/studio/publish/versioning

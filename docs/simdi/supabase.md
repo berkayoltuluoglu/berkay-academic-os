@@ -1,15 +1,15 @@
 # Academic OS Supabase başlangıcı
 
-Bu klasör yalnızca ilk veritabanı altyapısını kurar. İlk mobil istemci ../mobile klasöründedir. Masaüstü
+Depo kökündeki `supabase/` klasörü ilk veritabanı altyapısını kurar. İlk mobil istemci `mobile/` klasöründedir. Masaüstü
 aktarıcısı ve telefon push bildirimi henüz uygulanmadı. Mevcut yerel kayıtlar taşınmaz.
 Bu dosyalarda proje URL'si, API anahtarı veya kullanıcı verisi bulunmaz.
 
 ## Panelde yapılacaklar
 
 1. Doğru Supabase projesinde SQL Editor → New query aç.
-2. `migrations/20261212090000_initial_sync.sql` dosyasının tamamını yapıştır ve Run
+2. `supabase/migrations/20261212090000_initial_sync.sql` dosyasının tamamını yapıştır ve Run
    seç. Bir kez çalıştır; hata olursa tamamı transaction içinde geri alınır.
-3. `verify.sql` dosyasını ayrı sorguda çalıştır. Sürüm `1`, RLS `true`,
+3. `supabase/verify.sql` dosyasını ayrı sorguda çalıştır. Sürüm `1`, RLS `true`,
    `signed_in_can_read` `true`; diğer erişim sütunları `false` olmalı.
 4. Authentication → Users içinde kendi uygulama hesabını oluştur. Bu hesabın
    şifresi Supabase paneli ve veritabanı şifresinden ayrıdır; istemciden girişte
@@ -21,7 +21,7 @@ Publishable key tek başına veri yazamaz; kullanıcı oturumu da gerekir.
 
 ## Yerel doğrulama
 
-`tests/schema.test.mjs`, Node'un yerleşik test çalıştırıcısıyla PGlite 0.6.3
+`supabase/tests/schema.test.mjs`, Node'un yerleşik test çalıştırıcısıyla PGlite 0.6.3
 üzerinde sınandı: 18 test başarılı. PostgreSQL rol/izinleri, RLS ile iki kullanıcı
 ayrımı, anonim erişim, sürüm çakışması, işlem tekrarı, tombstone ve geçersiz
 girişler doğrulanır. Auth şeması yalnızca yerel testte taklit edilir. Bu sonuç

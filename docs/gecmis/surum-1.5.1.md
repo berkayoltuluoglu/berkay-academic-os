@@ -1,3 +1,7 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Academic OS 1.5.1 — Windows hazırlık incelemesi
 
 10 Kasım 2026. Hedef: kullanıcının Windows 10/11 x64 bilgisayarına kurup dış ajanla haftalık plan üretmesi.
@@ -34,14 +38,14 @@ Gerçek Windows kurulum/açılış, tepsi ve bildirim davranışı Windows bilgi
 
 ## Kullanım ve kalan sınırlar
 
-[Windows kılavuzu](../packaging/WINDOWS.md) kurulum, ZIP ile Linux verisi taşıma, Google'a yeniden giriş,
+[Windows kılavuzu](../simdi/windows.md) kurulum, ZIP ile Linux verisi taşıma, Google'a yeniden giriş,
 CLI başlangıcı ve diğer AI'ya verilecek hazır planlama isteğini içerir.
 Öneriler uygulamada kullanıcı kabulüne sunulur; profil dosyalarına elle plan yazılmaz.
 Bu paket kişisel veri, Google tokenı veya Google Desktop istemcisi içermez. Google için kendi istemcisi Ayarlar'dan seçilir.
 
 Kod imzası ve otomatik güncelleme yoktur. UART/scriptlerin Windows uyarlaması kapsam dışıdır.
 Dar ekran düzeni, uygulama içi bildirim geçmişi ve elle planlamada gecikmiş iş politikası
-[kalan işler](remaining-work.md) içinde takip edilir. Ajan önerileri teslim sonrası/geçmiş gün/çakışma denetimlerini uygular.
+[kalan işler](kalan-isler-2026-11-13.md) içinde takip edilir. Ajan önerileri teslim sonrası/geçmiş gün/çakışma denetimlerini uygular.
 Kaynakta bir Windows kabul scriptinin bulunması, bu incelemede Windows üzerinde çalıştırıldığı anlamına gelmez.
 
 ## Çıktı kaydı

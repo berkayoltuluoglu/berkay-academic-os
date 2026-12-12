@@ -5,6 +5,8 @@ gri sağ-alt gölge ve açık gümüş yuvarlatılmış kare görseli.
 Sohbetteki görsel referans alınarak built-in `image_gen` ile ikon uyarlaması üretildi.
 Seçilen bitmap master: `notes/design-references/academic-os-logo-master.png` (1254 × 1254).
 
+Aşağıdaki dosya adları depo kökündeki `app/src/main/resources/branding/` dizinine aittir.
+
 `logo.png`: 512 × 512; uygulama başlığı ve tepsi.
 `logo-32.png`, `logo-64.png`, `logo-128.png`, `logo-256.png`: pencere ikonları.
 `app-icon.ico`: 16, 20, 24, 32, 40, 48, 64, 128, 256 piksel; EXE, Windows kısayolları,

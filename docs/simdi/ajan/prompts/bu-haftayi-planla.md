@@ -1,4 +1,4 @@
-Bu klasördeki AGENTS.md kılavuzunu okuyup Academic OS CLI'ını kullan.
+Profildeki AGENTS.md kılavuzunu (kaynak depoda docs/simdi/ajan/AGENTS.md) okuyup Academic OS CLI'ını kullan.
 Güncel haftamın snapshot, havuz ve boş aralıklarını al. Dersler ve Google etkinlikleri sabit kalsın.
 Son tarih, kalan çalışma süresi, öncelik, günlük sınır ve kapalı aralıklara göre haftayı planla.
 Cuma 18:00 sonrasını boş bırak. Son güne yığma; sığmayan işlerin süresini açıkça bildir.

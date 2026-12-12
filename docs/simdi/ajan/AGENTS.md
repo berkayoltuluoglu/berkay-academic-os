@@ -119,7 +119,7 @@ Aynı içerik `examples/planner-proposal.json` dosyasındadır.
 Şema 1 alanları: `agent`, `note`, `week`, `fingerprint`, gerekçeli `commands` zorunludur.
 `id` ve ISO `createdAt` verilmezse oluşturulur. Yeni öneri `pending` olur.
 `commands[].type`: `schedule`, `move`, `resize`, `delete`, `complete-block`, `complete-item`, `estimate`, `create-task`.
-Komuta göre zorunlu alanlar `academic-os schema` ve `CLI.md` / `docs/agent-cli.md` içinde açıklanır.
+Komuta göre zorunlu alanlar `academic-os schema` ve `CLI.md` / `docs/simdi/ajan/CLI.md` içinde açıklanır.
 Kullanıcı kabulünden sonra `status`: `accepted`, `partially_accepted`, `rejected`;
 `userNote`, `decisions[].index/status/applied`, `processedAt` geri bildirimi içerir.
 Değiştirilerek kabul edilen komut `modified` olarak döner. Bir öneri tekrar uygulanamaz.

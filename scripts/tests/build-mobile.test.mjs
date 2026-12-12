@@ -9,6 +9,12 @@ test('publication excludes development files and updates only the generated shel
   const root = await mkdtemp(path.join(os.tmpdir(), 'academic-os-publish-'));
   try {
     for (const file of publicFiles) {
+      if (file === 'vendor/NOTICE.md') {
+        const notice = path.join(root, 'docs', 'simdi', 'lisanslar', 'supabase.md');
+        await mkdir(path.dirname(notice), { recursive: true });
+        await writeFile(notice, 'licensed third-party fixture');
+        continue;
+      }
       await mkdir(path.dirname(path.join(root, 'mobile', file)), { recursive: true });
       await writeFile(path.join(root, 'mobile', file), file === 'sw.js'
         ? "const CACHE = 'academic-os-mobile-shell-v1';\n" : `fixture ${file}`);
@@ -19,6 +25,7 @@ test('publication excludes development files and updates only the generated shel
     await writeFile(path.join(root, 'mobile', 'dev-server.mjs'), 'not-public');
     const first = await buildMobile(root);
     assert.equal(first.files, 15);
+    assert.equal(await readFile(path.join(first.destination, 'vendor/NOTICE.md'), 'utf8'), 'licensed third-party fixture');
     assert.ok(!(await readdir(first.destination)).includes('tests'));
     assert.ok(!(await readdir(first.destination)).includes('.env'));
     assert.ok(!(await readdir(first.destination)).includes('dev-server.mjs'));

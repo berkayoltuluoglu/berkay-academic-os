@@ -58,8 +58,9 @@ def main() -> None:
     for filename in ('academic-os', 'academic-os-cli', 'academic-os.svg', 'install.sh'):
         shutil.copy2(REPOSITORY / 'packaging/linux' / filename, payload / filename)
     shutil.copy2(REPOSITORY / 'packaging/install_linux.py', payload / 'install_linux.py')
-    shutil.copy2(REPOSITORY / 'packaging/LINUX.md', payload / 'LINUX.md')
-    shutil.copytree(REPOSITORY / 'app/src/main/resources/agent-guide', payload / 'agent-guide')
+    shutil.copy2(REPOSITORY / 'docs/simdi/linux.md', payload / 'LINUX.md')
+    shutil.copytree(REPOSITORY / 'docs/simdi/ajan', payload / 'agent-guide', ignore=shutil.ignore_patterns('prompts'))
+    shutil.copy2(REPOSITORY / 'app/src/main/resources/agent-guide/planner-proposal.json', payload / 'agent-guide/planner-proposal.json')
     (payload / 'defaults/scripts').mkdir(parents=True)
     shutil.copy2(REPOSITORY / 'scripts/test_script.py', payload / 'defaults/scripts/test_script.py')
     for name in ('academic-os', 'academic-os-cli', 'install.sh'):

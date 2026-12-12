@@ -39,7 +39,7 @@ ayarladıktan sonra depo kökünde:
 İlk çalıştırmada Gradle, eklentiler, bağımlılıklar ve gerekirse Java 21 derleyicisi
 için internet gerekir. Bir kez indirildikten sonra doğrulama komutuna `--offline`
 eklenebilir. Varsayılan testler pencere açmaz; arayüz testleri için
-[test kılavuzuna](testing.md) bak.
+[test kılavuzuna](testler.md) bak.
 
 Süreç çalıştırma testleri Python 3 kullanır. Windows'ta `python` komutunun gerçek
 kurulumdaki yorumlayıcıya çözülmesi gerekir. Uygulama yürütme kısayolu üzerinden

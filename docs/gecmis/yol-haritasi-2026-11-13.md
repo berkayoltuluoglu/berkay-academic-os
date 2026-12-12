@@ -1,3 +1,7 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 <div class="cover-page">
     <h2>MARMARA ÜNİVERSİTESİ</h2>
     <h3>Teknoloji Fakültesi</h3>
@@ -15,7 +19,7 @@
 # Berkay Academic OS — Tam Durum Dokümanı
 _Güncel teknik özet, yapılanlar, mevcut mimari, dosya düzeni, entegrasyonlar, hatalar, bekleyen işler ve sonraki adımlar_
 
-**Son durum: 13 Kasım 2026 — 1.6.0 güncelleme ve logolu Windows paketi.** GitHub Release kontrolü, isteğe bağlı otomatik indirme, SHA-256 doğrulama, onaylı kurulum/yeniden başlatma ve kaldırma eklendi. Kullanıcının onayladığı kahverengi komut logosu uygulama/Windows ikonlarına eklendi. Logolu arayüzle 227 uygulama testi izole ekranda, 12 paketleme testi geçici dizinlerde başarılı. Gerçek Windows kabulü bekler. Ayrıntılar **0.25**, `docs/updates.md` ve `packaging/WINDOWS.md`; commit/push kullanıcıdadır.
+**Son durum: 13 Kasım 2026 — 1.6.0 güncelleme ve logolu Windows paketi.** GitHub Release kontrolü, isteğe bağlı otomatik indirme, SHA-256 doğrulama, onaylı kurulum/yeniden başlatma ve kaldırma eklendi. Kullanıcının onayladığı kahverengi komut logosu uygulama/Windows ikonlarına eklendi. Logolu arayüzle 227 uygulama testi izole ekranda, 12 paketleme testi geçici dizinlerde başarılı. Gerçek Windows kabulü bekler. Ayrıntılar **0.25**, `docs/simdi/guncelleme-yayinlama.md` ve `docs/simdi/windows.md`; commit/push kullanıcıdadır.
 
 **1 Ekim 2026 inceleme güncellemesi:** Kullanıcı ders planlayıcı projesini `/home/berkay/projects/ders-planlayici` konumunda paylaştı. İlk inceleme bulguları 0.8 bölümünde, ardından yapılan ilk aktarım 0.9 bölümünde. LLM entegrasyonu yapılmadı.
 
@@ -204,7 +208,7 @@ Kullanıcı önce örnek görsel, ardından sohbetten açılabilen küçük etki
 - **Etkileşim referansı:** Görevleri işaretleme, odak sayacını başlatma/duraklatma/sıfırlama, çalışma oturumlarını sürükleyerek taşıma, artı düğmesinden ekleme, ayrıntı pencereleri ve arama. Yumuşak geçişler, küçük hover/tıklama tepkileri ve animasyonları azaltma seçeneği.
 - **Font:** Demo fontu nihai kabul edilmedi. Ana uygulamaya aktarımda daha şık, okunaklı ve Türkçe karakterleri destekleyen bir font seçilecek. Belirli font ailesi kararlaştırılmadı; şimdi font kurulumu veya değişikliği yapılmayacak.
 - **Demo:** [Academic OS · Gümüş Tasarım Demosu](https://academic-os-silver-demo.oltuluoglumehmeteren.chatgpt.site). Sites ile ayrı, kullanıcıya özel bir demo olarak oluşturuldu; gerçek uygulama verileri kullanılmadı. Örnek kayıtlar tarayıcıda tutulur. Ana uygulamaya bağlanmadı.
-- **Görsel referanslar:** [Masaüstü görünümü](notes/design-references/academic-os-silver-demo-desktop.png), [dar ekran görünümü](notes/design-references/academic-os-silver-demo-mobile.png). Kabul edilen tasarımı sonraki oturumlar için korur.
+- **Görsel referanslar:** [Masaüstü görünümü](../../notes/design-references/academic-os-silver-demo-desktop.png), [dar ekran görünümü](../../notes/design-references/academic-os-silver-demo-mobile.png). Kabul edilen tasarımı sonraki oturumlar için korur.
 - **Demo kaynağı:** Sites proje kimliği `appgprj_6ac3dd314d04819199fd214307d02012`; yayınlanan kaynak commit'i `26c161a1d11a35b5cbac44bbf8ada6f3361e17dc`. Gerekirse Sites kaynak deposundan yeniden açılabilir. Geçici `/tmp/academic-os-silver-demo` klasörünün kalıcı olduğu varsayılmamalı.
 - **Doğrulama:** Demo üzerinde görev, sayaç, oturum ekleme, yeniden zamanlama/çakışma, sürükleme, gezinme, arama, animasyon ayarı, sıfırlama ve dar ekranda taşma kontrolleri tarayıcıda geçti. Bunlar JavaFX uygulamasına yönelik testler değildir.
 - **Sonraki oturum:** Kullanıcı ana uygulamaya aktarma işini başlattığında bu tasarım ve daha şık font tercihi esas alınacak. Mevcut dersler, ödevler, sınavlar ve kalıcılık korunmalı. Demo özellikleri ana uygulamada tamamlanmış sayılmamalı; özellikle çalışma oturumları ve odak sayacı için gerçek veri/yaşam döngüsü bağlantısı gerekir.
@@ -256,7 +260,7 @@ Kullanıcı notlardaki ilk sürüm özelliklerini Windows paketinden önce tamam
 - **Ayarlar ve veri:** Odak/bildirim/arka plan tercihleri, profil konumu değiştirme, Google istemci dosyası seçme ve iki Google bağlantısını yerelden kaldırma. Profil taşıma ve geri yükleme yeniden başlatma gerektirir. Windows kurulumunda veri `%LOCALAPPDATA%\\BerkayAcademicOS` altında; program klasörünün dışında kalır. Paket yapılandırması geliştiricinin Linux belge yollarını kullanıcı profiline uyarlar. Linux'a bağlı Script/UART modülleri Windows varsayılan menüsünde kapalıdır; geliştirici sürümünde korunur.
 - **Toplu yedek:** Veri/notlar ve uygulama yapılandırması SHA-256 doğrulamalı ZIP'e alınır. Google OAuth giriş tokenları ve istemci dosyaları yedek ZIP'ine dahil edilmez; taşınan profilde korunur. Arşiv yolları/boyutları/şemaları/kilitleri doğrulanır; başarılı geri yüklemeden önce mevcut kayıtların ayrıca yedeği alınır. Yazım hatasında geri alma ve korunan önceki yedek vardır.
 - **Kurulum:** `packaging/build_windows.py` Windows x64 JavaFX kütüphaneleri ve sağlama toplamı doğrulanan Windows Java 21 JRE ile NSIS EXE üretir. Başlatıcı konsol açmaz; Java'yı ayrıca kurmak gerekmez. Türkçe sihirbaz, kullanıcıya özel kurulum, masaüstü/Başlat kısayolları, kaldırıcı ve sürüm bilgisi vardır. Güncellemede eski sürüm JAR/runtime dosyaları temizlenir; kullanıcı profili programdan ayrı korunur. Mevcut Desktop OAuth istemcisi pakettedir; her kullanıcı kendi hesabına giriş yapar. Kişisel erişim/yenileme tokenları, dersler, finans, görevler ve notlar pakete alınmaz.
-- **Çıktı:** `app/build/windows/dist/BerkayAcademicOS-1.3.0-setup.exe` (yaklaşık 77 MB), yanında `.sha256`. Kullanım/yeniden üretim ve Windows doğrulama komutları `packaging/README.md` içinde.
+- **Çıktı:** `app/build/windows/dist/BerkayAcademicOS-1.3.0-setup.exe` (yaklaşık 77 MB), yanında `.sha256`. Kullanım/yeniden üretim ve Windows doğrulama komutları `docs/gecmis/paketleme-surum-gecmisi.md` içinde.
 - **Doğrulama:** Ürün koduyla `./gradlew :app:test :app:installDist --offline --no-daemon`: **124 test, 0 başarısızlık, 0 hata, 0 atlanan**. Eski veri uyumluluğu, süre/odak tekrar kaydı, ZIP doğrulama/geri alma, hatırlatma saati/gece yarısı/tekrar önleme, Classroom sayfalama/aktarım/elle değişiklikleri koruma ve gerçek JavaFX görev/haftalık ajanda/ayarlar akışları kapsandı. Son test başlatıcısı ayrıca derlenip boş profille normal boyutta gerçek JavaFX penceresi çizilerek doğrulandı. Görüntü `app/build/reports/academic-os-release-1.3.0.png`. Uygulama mevcut kişisel veriyle de açıldı.
 - **Canlı Google:** `oltuluoglumehmeteren@gmail.com` hesabında geçici etkinlik oluşturma, düzenleme, Google'dan yeniden okuma ve silme başarılı; test etkinliği kaldırıldı. Classroom izin adlandırması düzeltildikten ve kullanıcı `berkay-academic-os` projesinde API'yi etkinleştirdikten sonra aynı hesaptan **18 ders, 36 ödev** başarıyla okundu. Gerçek dersler otomatik olarak yerel programa topluca aktarılmadı; seçim kullanıcıda.
 - **Windows doğrulama sınırı:** Bu bilgisayarda Linux kullanılıyor. EXE üretildi, ancak gerçek Windows üzerinde kurulum/çalıştırma/güncelleme/kaldırma ve sistem tepsisi bildirimleri henüz denenmedi. `.github/workflows/windows-package.yml` ve `packaging/verify_windows.ps1` bu akışı otomatik yapmaya hazır. Push kullanıcıya bırakıldığı için Windows CI çalıştırılmadı. Dijital kod imzalama ve otomatik güncelleme henüz eklenmedi.
@@ -294,7 +298,7 @@ Kullanıcı **finans → Google senkronizasyonu → gelişmiş ders planlayıcı
 - **2. Google senkronizasyonu tamamlandı:** Kullanıcının seçimiyle uygulamaya özel **Academic OS Drive klasörü** ve **sunucusuz 30 saniyelik Calendar kontrolü** eklendi. Drive yerel/uzak dosyaları son ortak MD5 ile karşılaştırır; iki taraf değişmişse yerel dosya ve uzaktan indirilen çakışma kopyası korunur. Değişiklikler sürüm/ETag koşuluyla yazılır, silmeler Drive çöp kutusuna veya yerel kurtarma kopyasına gider. Belirsiz oluşturma aynı üretilmiş kimlikle tekrar denenir. Yerel klasör seçimi uygulama profilini/kimlik bilgilerini reddeder. Varsayılan yerel klasör `data/documents`; Drive otomasyonu ekrandan açılabilir. `drive.file` kapsamı uygulamanın oluşturduğu/tek tek izin verilmiş dosyalarla sınırlıdır; tarayıcıdan klasöre eklenen her yeni dosya otomatik görülemez. Google Dokümanları otomatik ikili dosya aktarımına dahil değil. Dosya sınırı 200 MB, toplam 10.000 kayıt, derinlik 50. Drive v3 liste/oluşturma; koşullu yazım için v2 ETag/If-Match kullanılır. Calendar artımlı `syncToken`, 410 durumunda yeniden tam okuma, kalıcı çevrimdışı işlem kuyruğu ve yalnızca aynı hesabın kuyruğunu gönderme destekler. Kuyruk ortak ajandada da görünür. Çakışmış işlemler Google senkronizasyonu ekranında kullanıcı kararı bekler. Canlı doğrulama: **oltuluoglumehmeteren@gmail.com**, Calendar tam/artımlı okuma; Drive yükleme, sürüm korumalı güncelleme, bağımsız indirme ve çöp kutusuna taşıma başarılı. Geçici test dosyaları temizlendi, Academic OS klasörü korundu.
 - **3. Gelişmiş ders planlayıcı tamamlandı:** `Dersler → Müfredat / ÇAP ve alternatifler` native JavaFX sekmesi eklendi. Apache PDFBox 3.0.8 ile metin içeren PDF/TXT müfredat aktarımı çevrimdışı çalışır; yarıyıl ders sırası, kredi/AKTS toplamları, seçmeli havuzları ve varsa genel ders sayısı doğrulanır. 50 MB / 100 sayfa sınırı; OCR ve her biçimde PDF okuma desteği değil. İçe aktarmadan önce tüm tablo/havuzlar incelenir. Anadal ve ikinci bölümün yarıyılı, ders geçmişi, başarı notu/notları ayrı kaydedilir; tamamlanan seçmelinin gerçek kodu ve tek kullanımı kontrol edilir. Aynı isim/kod otomatik eşdeğer sayılmaz; iki bölümden birer ders kullanıcı tarafından onaylanır. Eşdeğerlik uygulamadaki plan içindir, üniversitenin resmi kararının yerine geçmez. Tercihler: kesin/esnek gün/saat aralığı, haftalık sabit bloklar, hoca sırası/kesin hoca koşulu, bölüm/ders önceliği, ders/kredi/AKTS/günlük süre ve gün/ara/yük/erken bitiş amacı. CSV şube kataloğuyla en fazla üç alternatif aranır; 120.000 düğüm / 5 saniye sınırında daha iyi sonuç olabileceği belirtilir. Eksik gereksinimler ve reddedilen şubelerin nedenleri gösterilir. Alternatif önce incelenir; kullanıcı uygulayana kadar program değişmez. Bilgiler arama sonrasında değişmişse uygulama engellenir. Eski ders/ödev/sınav kimlikleri ve elle girilmiş sabit dersler korunur; seçilmeyen CSV dersleri program dışına alınır. `data/courses/curricula.json` şema 1 atomik/yedekli/eski veri korumalı kaydedilir; profil yedeği içerir ve doğrular.
 
-**1.4.0 son doğrulama:** Tüm **161 test başarılı, 0 başarısızlık, 0 hata, 0 atlanan**; gerçek PDF metin okuma, kalıcı kuyruk/hesap değişimi/çakışmalar, Drive içerik koruma, ÇAP tek kullanımı, çözücü sınırları, yedek geri yükleme ve gerçek JavaFX geçmiş/alternatif uygulama akışları dahil. Boş profille gerçek 1400×900 JavaFX kabuğu da çizildi (`app/build/reports/academic-os-release-1.4.0.png`). Güncel Windows setup `app/build/windows/dist/BerkayAcademicOS-1.4.0-setup.exe`; gerçek Windows kurulum/güncelleme/tepsi kontrolü henüz yapılmadı. Push kullanıcıda. Kullanım ve Google izin kapsamları `packaging/README.md` içinde.
+**1.4.0 son doğrulama:** Tüm **161 test başarılı, 0 başarısızlık, 0 hata, 0 atlanan**; gerçek PDF metin okuma, kalıcı kuyruk/hesap değişimi/çakışmalar, Drive içerik koruma, ÇAP tek kullanımı, çözücü sınırları, yedek geri yükleme ve gerçek JavaFX geçmiş/alternatif uygulama akışları dahil. Boş profille gerçek 1400×900 JavaFX kabuğu da çizildi (`app/build/reports/academic-os-release-1.4.0.png`). Güncel Windows setup `app/build/windows/dist/BerkayAcademicOS-1.4.0-setup.exe`; gerçek Windows kurulum/güncelleme/tepsi kontrolü henüz yapılmadı. Push kullanıcıda. Kullanım ve Google izin kapsamları `docs/gecmis/paketleme-surum-gecmisi.md` içinde.
 
 ### 0.17 Birleşik takvim ve diğer Google takvimleri — 13 Ekim 2026
 
@@ -322,7 +326,7 @@ Kullanıcı mevcut sürümü Linux masaüstü uygulaması olarak kullanmak isted
 - **Linux yapılandırması:** Paketli sürümde Windows için kapatılan UART/script modülleri Linux'ta açık tutulur. Bu ayrım yeni testle doğrulandı. Belge Merkezi varsayılanı kişisel Drive mount yolundan bağımsız `data/documents`. Paketli başlatıcı çalışma klasöründen ve sistemde seçili Java sürümünden bağımsızdır; Ayarlar'dan profil konumu değiştirilebilir.
 - **Doğrulama:** Tüm uygulama testleri yeniden çalıştırıldı: **171 başarılı, 0 başarısız/hata/atlanan**. Kurulumun 5 testi, gerçek runtime öz denetimi, yalıtılmış profil aktarımı/yeniden kurulumu ve `.desktop` doğrulaması geçti. `packaging/verify_linux.py` paketli runtime ile boş profilde gerçek pencereyi çizdi; görüntü `app/build/reports/linux-package-1.4.1.png`. Regolith/i3 pencereyi döşediği için yalnızca geçici doğrulama penceresi 1400×900 olarak yüzdürülür; genel pencere yöneticisi ayarları değiştirilmez.
 
-Kullanım ve yeniden üretme: `packaging/LINUX.md`. Oturum açılışında otomatik başlatma eklenmedi; pencere kapanınca çalışma mevcut tepsi desteğine bağlıdır. Gerçek Windows kabul testi beklemeye devam eder. Bu oturumda commit/push yapılmadı.
+Kullanım ve yeniden üretme: `docs/simdi/linux.md`. Oturum açılışında otomatik başlatma eklenmedi; pencere kapanınca çalışma mevcut tepsi desteğine bağlıdır. Gerçek Windows kabul testi beklemeye devam eder. Bu oturumda commit/push yapılmadı.
 
 ---
 
@@ -336,7 +340,7 @@ Uygulamanın kapalı olduğu profil kilidiyle doğrulandı. Yalnızca `~/.local/
 
 ### 0.20 Dinamik haftalık plan, işlevsel odak ve dış ajanlar — 7 Kasım 2026
 
-Kullanıcı `prompts/haftalik-planlayici-odak-ai.md` kapsamını verdi. Sonradan commit komutlarını
+Kullanıcı `docs/gecmis/planlayici-ilk-istek.md` kapsamını verdi. Sonradan commit komutlarını
 kendisinin çalıştıracağını belirtti; aşama arası commit/push yapılmadı. Başlangıçtaki çok sayıdaki
 kaynak değişikliği ve kişisel `data/tasks.json` farkı korundu.
 
@@ -374,7 +378,7 @@ gece yarısını geçen blok yoktur. Varsayılan çakışma en yakın boş aral�
 Pomodoro faz geçişleri düğmeyle ilerler; Türkçe ayrıştırıcı sınırlı ve deterministiktir. Fiziksel fareyle
 bütün işletim sistemi sürükleme varyasyonları ve Windows davranışları denenmedi. Çok dosyalı yazımda elektrik
 kesintisi için tam WAL kurtarma garantisi yoktur. Kapsam, dosyalar, testler ve diğer sınırlar
-`docs/planner-delivery.md` içindedir. İsteğe bağlı MCP sunucusu ayrı sonraki kapsamdır; uygulanmadı.
+`docs/gecmis/planlayici-teslim.md` içindedir. İsteğe bağlı MCP sunucusu ayrı sonraki kapsamdır; uygulanmadı.
 Kullanıcıdan açık karar beklenmiyor; commit/push komutları teslim edilir.
 
 ---
@@ -394,7 +398,7 @@ okunabilirliği ve kullanım düzenini iyileştirmek.**
   doğrulanamayan öneri üretilmez. Süresi geçmiş işler havuzdan silinmez; nedenleri doğru gösterilir.
 - CLI testlerine sabit saat verilir; gün değişmesi testi bozmaz. Tarih/ızgara, ileri haftaya taşıma,
   kabulde yeniden kontrol ve boş/yerleşemeyen/karışık havuz senaryoları geçici profille sınanır.
-- Tasarım incelemesi `docs/design-review.md`; geniş haftalık plan ve dar Bugün taslakları
+- Tasarım incelemesi `docs/gecmis/tasarim-incelemesi.md`; geniş haftalık plan ve dar Bugün taslakları
   `docs/design/` altındadır. Bu oturumda üretim ekranlarının düzeni değiştirilmedi.
 - Sıradaki ürün tasarımı önerisi: haftalık araç çubuğu/havuz/öneri incelemesi, ardından küçük pencerede
   üstte odak ve kapatılabilir paneller. Tarihsel özellik önceliğinde UART/scriptler bekler.
@@ -434,11 +438,11 @@ haftalık planda düzeltilmesini ve tam ekranın daha rahat kullanılmasını is
 
 - Kullanıcı masaüstünde ek uygulama pencereleri açılmasına itiraz etti. JavaFX testleri artık
   varsayılan kapalı; açık seçim `-PguiTests=true`, Linux'ta ayrı sanal ekran gerektirir.
-  Windows CI kendi makinesinde açıkça seçer. Normal test komutu pencere açmaz; `docs/testing.md`.
+  Windows CI kendi makinesinde açıkça seçer. Normal test komutu pencere açmaz; `docs/simdi/testler.md`.
 - Kullanıcı gümüş düzeni biraz renklendirmek için `#432523`, `#633a30`, `#8a5a44`, `#bb895a`,
   `#d4bc6a` paletini verdi. Native açık/koyu temaya sıcak seçim, buton, blok, odak ve özet vurguları eklendi.
-  Renklerin rolü ve örnek kontrast ölçümleri `docs/design-review.md` içindedir.
-- Güncel eksikler `docs/remaining-work.md`: uygulama içi bildirim alanı, dar ekran odak/havuz erişimi,
+  Renklerin rolü ve örnek kontrast ölçümleri `docs/gecmis/tasarim-incelemesi.md` içindedir.
+- Güncel eksikler `docs/gecmis/kalan-isler-2026-11-13.md`: uygulama içi bildirim alanı, dar ekran odak/havuz erişimi,
   elle planlamada son tarih politikası, Türkçe işlem/alan bazında hata metinleri ve Windows kabulü.
 - Finans HTML stili ve kapsam dışındaki modüllerin çalışma yapısı değiştirilmedi; commit/push kullanıcıdadır.
 
@@ -455,8 +459,8 @@ haftalık planda düzeltilmesini ve tam ekranın daha rahat kullanılmasını is
 - **210 uygulama testi** izole sanal ekranda, **11 paketleme testi** geçici dizinlerde başarılı.
   Geçmiş filtresi arayüz testindeki yükleme yarışı düzeltildi. Kullanıcının masaüstünde uygulama başlatılmadı.
 - Windows kabul scripti hash/CLI öneri kontrolleriyle genişletildi; bu Linux makinede Windows scripti çalıştırılmadı.
-  Ürün durumu, son paket doğrulaması ve sınırlar `docs/release-1.5.1.md` içinde tutulur.
-- `packaging/WINDOWS.md` ZIP ile veri taşıma, Google'a yeniden giriş ve diğer AI'ya hazır planlama isteğini içerir.
+  Ürün durumu, son paket doğrulaması ve sınırlar `docs/gecmis/surum-1.5.1.md` içinde tutulur.
+- `docs/simdi/windows.md` ZIP ile veri taşıma, Google'a yeniden giriş ve diğer AI'ya hazır planlama isteğini içerir.
   Setup `app/build/windows/dist/BerkayAcademicOS-1.5.1-setup.exe` (80,8 MiB) üretildi;
   son EXE açılıp 366 dosyanın hash'i doğrulandı. Geniş dağıtım öncesinde gerçek Windows kabulü gerekir;
   kod imzası ve otomatik güncelleme henüz yoktur.
@@ -478,7 +482,7 @@ haftalık planda düzeltilmesini ve tam ekranın daha rahat kullanılmasını is
 - Logolu arayüzle 227 uygulama testi (0 başarısız/hata/atlanan) izole Xvfb ekranında; 12 paketleme testi başarılı.
   Gerçek Windows PowerShell/installer kabulü bu Linux makinede çalıştırılmadı.
 - İlk 1.6.0 geçişi elle kurulur; sonraki sürümlerde setup ve SHA-256 aynı kararlı GitHub Release'e yüklenir.
-  Ayrıntılar `docs/updates.md`; commit/push/yayınlama kullanıcıdadır.
+  Ayrıntılar `docs/simdi/guncelleme-yayinlama.md`; commit/push/yayınlama kullanıcıdadır.
 
 ---
 
@@ -1681,7 +1685,7 @@ Yapılacaklar:
 ## 10.7 Ajan CLI doğrulama açıkları
 
 Durum:
-- **Kısmen düzeltildi — 10 Kasım 2026.** Güncel durum `docs/planner-delivery.md` ve 0.21'de.
+- **Kısmen düzeltildi — 10 Kasım 2026.** Güncel durum `docs/gecmis/planlayici-teslim.md` ve 0.21'de.
 
 Özet:
 - Düzeltildi: yeni blokta hafta sınırı; planlamada geçmiş gün ve 15 dakikalık ızgara denetimi.

@@ -23,9 +23,11 @@ export async function buildMobile(root = projectRoot) {
     throw new Error('Unexpected publication destination');
   const content = new Map(), hash = createHash('sha256');
   for (const name of publicFiles) {
-    const file = path.join(source, name);
+    const isNotice = name === 'vendor/NOTICE.md';
+    const allowedSource = isNotice ? path.join(resolvedRoot, 'docs', 'simdi', 'lisanslar') : source;
+    const file = isNotice ? path.join(allowedSource, 'supabase.md') : path.join(source, name);
     const canonical = await realpath(file);
-    if (!canonical.startsWith(source + path.sep) || (await lstat(file)).isSymbolicLink())
+    if (!canonical.startsWith(allowedSource + path.sep) || (await lstat(file)).isSymbolicLink())
       throw new Error(`Refusing linked publication file: ${name}`);
     const bytes = await readFile(file); content.set(name, bytes);
     hash.update(name).update('\0').update(bytes).update('\0');

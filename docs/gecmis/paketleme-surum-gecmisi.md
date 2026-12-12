@@ -1,33 +1,37 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Academic OS 1.6.1 — Finans, yapılacaklar ve faaliyet günlüğü
 
 Hızlı görev listeleri, Bugün Ne Yaptım? faaliyet günlüğü, finans düzeltmeleri, taksit çizelgesi,
-transferler ve ekstre karşılaştırması bu sürüme eklendi. [Sürüm notları](../docs/release-1.6.1.md).
+transferler ve ekstre karşılaştırması bu sürüme eklendi. [Sürüm notları](surum-1.6.1.md).
 1.6.0'dan uygulama içi güncelleme yapılabilir; 1.5.1 ve öncesinden ilk geçiş elle setup ile yapılır.
 
 # Academic OS 1.6.0 — Uygulama içi Windows güncellemeleri
 
 Yeni sürüm Ayarlar'da GitHub Release kontrolü, isteğe bağlı otomatik indirme, SHA-256 doğrulama,
 onaylı güncelleme/yeniden başlatma ve uygulamadan kaldırma içerir.
-Kullanım: [WINDOWS.md](WINDOWS.md). Yayınlama ve geliştirici akışı: [docs/updates.md](../docs/updates.md).
+Kullanım: [WINDOWS.md](../simdi/windows.md). Yayınlama ve geliştirici akışı: [docs/updates.md](../simdi/guncelleme-yayinlama.md).
 1.5.1'den 1.6.0'a ilk geçiş elle setup çalıştırılarak yapılır.
 Kullanıcının onayladığı kahverengi komut simgesi pencere, başlık, tepsi, EXE, setup ve kaldırıcı ikonlarına eklendi.
-PNG/ICO kaynakları `app/src/main/resources/branding`, logo üretim kaydı aynı klasördeki README içindedir.
+PNG/ICO kaynakları `app/src/main/resources/branding`, logo üretim kaydı güncel [logo kılavuzundadır](../simdi/logo.md).
 
 ---
 
 # Academic OS 1.5.1 — Önceki Windows teslimi
 
 Yeni sürüm haftalık saat ızgarası, plan havuzu, oturuma bağlı odak, JSON CLI, öneri kutusu ve otomatik yerleştirme içerir.
-Ajan kullanımı: [AGENTS.md](../AGENTS.md), [komut başvurusu](../docs/agent-cli.md).
-Doğrulama ve sınırlar: [teslim raporu](../docs/planner-delivery.md).
+Ajan kullanımı: [AGENTS.md](../simdi/ajan/AGENTS.md), [komut başvurusu](../simdi/ajan/CLI.md).
+Doğrulama ve sınırlar: [teslim raporu](planlayici-teslim.md).
 
 Kaynak dağıtımı: `./gradlew :app:test :app:installDist --offline --no-daemon`.
 Bu komut varsayılan olarak pencere açmaz; JavaFX testleri için ayrı test ekranı ve `-PguiTests=true`
-gerekir. Linux sanal ekran komutu ve ayrıntılar: [docs/testing.md](../docs/testing.md).
+gerekir. Linux sanal ekran komutu ve ayrıntılar: [docs/testing.md](../simdi/testler.md).
 CLI: `app/build/install/app/bin/academic-os --help`.
-Linux 1.5.0 paketi için [LINUX.md](LINUX.md) kullanılır.
-Windows 1.5.1 kullanım ve diğer AI'ya aktarım kılavuzu: [WINDOWS.md](WINDOWS.md).
-Güncel paket incelemesi: [1.5.1 teslim raporu](../docs/release-1.5.1.md).
+Linux 1.5.0 paketi için [LINUX.md](../simdi/linux.md) kullanılır.
+Windows 1.5.1 kullanım ve diğer AI'ya aktarım kılavuzu: [WINDOWS.md](../simdi/windows.md).
+Güncel paket incelemesi: [1.5.1 teslim raporu](surum-1.5.1.md).
 Kurulum çıktısı `app/build/windows/dist/BerkayAcademicOS-1.5.1-setup.exe`; Java 21,
 Windows JavaFX, `academic-os.cmd` ve ajan kılavuzlarını içerir. Bu yeni pakete Google istemcisi veya kişisel veri eklenmez.
 Linux'taki kaynak/arayüz/paket denetimleri gerçek Windows kurulum kabulünün yerine geçmez.
@@ -37,7 +41,7 @@ Aşağıdaki bölüm önceki **1.4.1 Windows dağıtımının** tarihli kurulum 
 
 # Academic OS 1.4.1 — Windows kurulumu
 
-Linux masaüstü sürümünün kurulumu ve paketlenmesi için [LINUX.md](LINUX.md) dosyasına bakın.
+Linux masaüstü sürümünün kurulumu ve paketlenmesi için [LINUX.md](../simdi/linux.md) dosyasına bakın.
 
 Windows 10/11 **64 bit** için Java dahil EXE kurulum paketi. Kullanıcıların Java, Gradle veya Python kurmasına gerek yoktur.
 

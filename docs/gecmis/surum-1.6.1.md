@@ -1,3 +1,7 @@
+> **Tarihsel kayıt.** Bu belge yazıldığı dönemin durumunu ve kararlarını korur.
+> İçindeki “güncel”, “sonraki” ve “bekliyor” ifadeleri bugünkü durum değildir.
+> Güncel durum: [Şimdi](../simdi/README.md); açık işler: [Gelecek](../gelecek/README.md).
+
 # Academic OS 1.6.1
 
 23 Kasım 2026. Finans geliştirmeleri, hızlı yapılacaklar listeleri ve günlük faaliyet kaydı Windows paketinde bir araya gelir.
@@ -53,4 +57,4 @@ Kişisel profil ve Google tokenları dağıtıma dahil edilmez.
 - Kullanıcının kurulu 1.6.0 uygulamasından gerçek indirme → onay → kapanış → kurulum → yeniden açılış
   ve tepsi kabulü ayrıca takip edilir. CI bakım kontrolü `restart: false` kullanır; bu kullanıcı akışının yerine geçmez.
 
-Kullanım: [Windows kılavuzu](../packaging/WINDOWS.md).
+Kullanım: [Windows kılavuzu](../simdi/windows.md).
