@@ -461,8 +461,14 @@ class FinanceModuleViewTest {
         assertEquals(4880, state().path("accounts").get(0).path("balance").asInt());
         assertEquals(480, state().path("accounts").get(0).path("kisitli").asInt());
         assertEquals(20, state().path("accounts").get(1).path("kisitli").asInt());
-        String id=state().path("flows").get(0).path("id").asText();
+        var transfer = state().path("flows").get(0);
+        String id = transfer.path("id").asText();
         click("[data-tab=akis]");
+        // The flow view opens on the current month, independently of the fixture date.
+        String month = java.time.YearMonth.from(LocalDate.parse(transfer.path("date").asText())).toString();
+        value("bt-month", month);
+        js("document.getElementById('bt-month').dispatchEvent(new Event('change', {bubbles:true}))");
+        assertEquals(month, js("document.getElementById('bt-month').value"));
         assertEquals(0, ((Number)js("JSON.parse(window.financeApp.exportState()).flows.filter(f=>f.type==='in'||f.type==='out').length")).intValue());
         click("[data-editflow=\""+id+"\"]"); value("tr-amount", "150"); value("tr-reserved", "50"); click("#bt-transfer-save");
         assertEquals(4850, state().path("accounts").get(0).path("balance").asInt());
