@@ -19,21 +19,21 @@ export function parseActivity(input) {
   let title, start = '', end = '', minutes;
   if (range) {
     const [sh, sm, eh, em] = range.slice(1, 5).map(Number);
-    if (sh > 23 || eh > 23 || sm > 59 || em > 59) throw new Error('Geçerli bir saat aralığı yaz.');
+    if (sh > 23 || eh > 23 || sm > 59 || em > 59) throw new Error('Geçersiz saat aralığı.');
     minutes = (eh * 60 + em) - (sh * 60 + sm);
-    if (minutes <= 0) throw new Error('Bitiş başlangıçtan sonra olmalı. Gece yarısını geçen kaydı ikiye böl.');
+    if (minutes <= 0) throw new Error('Bitiş aynı gün içinde ve başlangıçtan sonra olmalı.');
     start = `${String(sh).padStart(2, '0')}:${range[2]}`;
     end = `${String(eh).padStart(2, '0')}:${range[4]}`;
     title = range[5].trim();
   } else {
     const duration = /^(?:(\d+(?:[.,]\d+)?)\s*(?:saat|sa|s)\.?(?=\s|\d|$))?\s*(?:(\d+)\s*(?:dakika|dk|d)\.?(?=\s|$))?\s*(.*)$/iu.exec(value);
-    if (!duration || (!duration[1] && !duration[2])) throw new Error('Örneğin “30 dk kontrol çalıştım” yaz.');
+    if (!duration || (!duration[1] && !duration[2])) throw new Error('Süre eksik veya geçersiz. Örnek: 30 dk devre analizi.');
     minutes = Number((duration[1] || '0').replace(',', '.')) * 60 + Number(duration[2] || 0);
     if (Math.abs(minutes - Math.round(minutes)) > 1e-9 || minutes < 1 || minutes > 960)
-      throw new Error('Süreyi 1 dakika ile 16 saat arasında, tam dakika olarak yaz.');
+      throw new Error('Süre 1–960 tam dakika olmalı.');
     minutes = Math.round(minutes); title = duration[3].trim();
   }
-  if (!title || title.length > 1000) throw new Error('Ne yaptığını 1–1000 karakterle yaz.');
+  if (!title || title.length > 1000) throw new Error('Çalışma adı 1–1000 karakter olmalı.');
   return { title, start, end, minutes };
 }
 export function uuid() {
@@ -64,7 +64,7 @@ export function visibleRows(state) {
 export function enqueue(state, kind, id, payload, deleted = false, operationId = uuid()) {
   const key = `${kind}:${id}`;
   if (state.pending.some(op => `${op.p_entity_kind}:${op.p_entity_id}` === key && op.status !== 'queued'))
-    throw new Error('Bu kaydın eşitleme sorununu önce çöz.');
+    throw new Error('Bu kayıtta eşitleme sorunu var.');
   const row = visibleRows(state).find(r => keyOf(r) === key) || state.records[key];
   const op = { p_entity_kind: kind, p_entity_id: id, p_payload: deleted ? {} : copy(payload),
     p_expected_version: row?.row_version || 0, p_operation_id: operationId, p_is_deleted: deleted,

@@ -58,16 +58,19 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
   await mkdir(screenshots, { recursive: true });
   try {
     await t.test('login screen fits a phone and handles failed credentials', async () => {
-      await page.goto(origin); await page.getByRole('heading', { name: 'Buradan devam et.' }).waitFor();
+      await page.goto(origin); await page.getByLabel('E-posta', { exact: true }).waitFor();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       await page.screenshot({ path: `${screenshots}/login.png`, fullPage: true });
       await page.getByLabel('E-posta', { exact: true }).fill(account.email); await page.getByLabel('Şifre', { exact: true }).fill('wrong');
-      await page.getByRole('button', { name: 'Giriş yap' }).click();
-      await page.getByText('Giriş yapılamadı. E-posta ve şifreni kontrol et.').waitFor();
+      await page.getByRole('button', { name: 'Şifreyi göster' }).click();
+      assert.equal(await page.locator('#password').getAttribute('type'), 'text');
+      await page.getByRole('button', { name: 'Giriş', exact: true }).click();
+      await page.getByText('Giriş yapılamadı.').waitFor();
       assert.equal(await page.getByLabel('Şifre', { exact: true }).inputValue(), '');
+      assert.equal(await page.locator('#password').getAttribute('type'), 'password');
     });
     await t.test('SDK login creates a real-shaped session and task creation uses the RPC', async () => {
-      await page.getByLabel('Şifre', { exact: true }).fill('mock-password'); await page.getByRole('button', { name: 'Giriş yap' }).click();
+      await page.getByLabel('Şifre', { exact: true }).fill('mock-password'); await page.getByRole('button', { name: 'Giriş', exact: true }).click();
       await page.getByRole('heading', { name: 'Bugün', exact: true }).waitFor();
       await page.getByLabel('Yeni görev', { exact: true }).fill('Kontrol sistemleri çalış');
       await page.getByRole('button', { name: 'Görevi ekle', exact: true }).click();
@@ -101,8 +104,8 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
     });
     await t.test('manual activity is saved and counted once', async () => {
       await page.getByRole('button', { name: 'Günlük', exact: true }).click();
-      await page.getByLabel('Bugün ne yaptın?', { exact: true }).fill('30 dk kontrol çalıştım');
-      await page.getByRole('button', { name: 'Çalışmayı kaydet' }).click();
+      await page.getByLabel('Süre ve çalışma', { exact: true }).fill('30 dk kontrol çalıştım');
+      await page.getByRole('button', { name: 'Kaydet' }).click();
       await page.getByRole('heading', { name: 'kontrol çalıştım', exact: true }).waitFor();
       assert.equal(await page.locator('#journal-total').innerText(), '30 dk');
       await page.screenshot({ path: `${screenshots}/journal.png`, fullPage: true });
@@ -137,11 +140,75 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
       await page.setViewportSize({ width: 390, height: 844 });
       await page.screenshot({ path: `${screenshots}/tasks.png`, fullPage: true });
     });
+    await t.test('dates, list validation and long labels work on a small phone', async () => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      await page.getByRole('button', { name: 'Yeni liste oluştur' }).click();
+      const name = page.getByLabel('Liste adı');
+      await name.fill('Genel');
+      await page.getByRole('button', { name: 'Oluştur', exact: true }).click();
+      await page.getByRole('dialog').getByText('Bu liste zaten var.').waitFor();
+      const listName = 'Elektrik ve Elektronik Mühendisliği Laboratuvarı';
+      await name.fill(listName);
+      await page.getByRole('button', { name: 'Oluştur', exact: true }).click();
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      const due = page.getByLabel('Son tarih, isteğe bağlı');
+      await due.fill('2099-12-25');
+      assert.equal(await page.locator('#task-day').innerText(), '25 Ara 2099');
+      assert.ok(await fits());
+      await page.screenshot({ path: `${screenshots}/narrow.png` });
+      await page.getByRole('button', { name: 'Tarihi kaldır' }).click();
+      assert.equal(await due.inputValue(), '');
+      await due.fill('2099-12-25');
+      const title = 'Laboratuvar raporunu teslim et';
+      const count = await page.locator('#open-count').innerText();
+      await page.getByLabel('Yeni görev', { exact: true }).fill(title);
+      await page.getByRole('button', { name: 'Görevi ekle' }).click();
+      await page.waitForFunction(() => !document.getElementById('task-title').value);
+      assert.equal(await page.locator('#open-count').innerText(), count);
+      assert.equal(await page.getByRole('heading', { name: title }).count(), 0);
+      await page.getByRole('button', { name: 'Tüm işler' }).click();
+      const task = page.getByRole('article').filter({ hasText: title });
+      await task.getByText(listName).waitFor();
+      assert.ok(await fits());
+      await page.getByRole('button', { name: 'Günlük', exact: true }).click();
+      await page.getByLabel('Günlük tarihi').fill('2024-02-29');
+      await page.locator('#activity-items').waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('#journal-total').innerText(), '0 dk');
+      assert.equal(await page.locator('#journal-day').innerText(), '29 Şub 2024');
+      assert.ok(await fits());
+      await page.screenshot({ path: `${screenshots}/past.png` });
+      await page.setViewportSize({ width: 390, height: 844 });
+    });
+    await t.test('profile tab shows account totals across dates and reflects connectivity', async () => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const profile = page.getByRole('button', { name: 'Profil', exact: true });
+      await profile.click();
+      assert.equal(await profile.getAttribute('aria-current'), 'page');
+      await page.getByRole('heading', { name: 'Profil', exact: true }).waitFor();
+      await page.getByText(account.email, { exact: true }).waitFor();
+      assert.equal(await page.locator('#profile-time').innerText(), '30 dk');
+      assert.equal(await page.locator('#journal-section').isVisible(), false);
+      assert.equal(await page.locator('#tasks-section').isVisible(), false);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.screenshot({ path: `${screenshots}/profile.png` });
+      await context.setOffline(true);
+      await page.locator('#profile-status').filter({ hasText: 'Çevrimdışı' }).waitFor();
+      const sync = page.getByRole('button', { name: 'Şimdi eşitle' });
+      assert.ok(await sync.isDisabled());
+      await context.setOffline(false);
+      await sync.click();
+      await page.locator('#profile-status').filter({ hasText: 'Tüm değişiklikler eşitlendi' }).waitFor();
+      await page.getByRole('button', { name: 'Günlük', exact: true }).click();
+      assert.equal(await page.getByLabel('Günlük tarihi').inputValue(), '2024-02-29');
+      await page.setViewportSize({ width: 390, height: 844 });
+    });
     await t.test('sign-out removes personal cache and stored session on this device', async () => {
       await page.waitForFunction(() => document.getElementById('sync-status').textContent === 'Tüm değişiklikler eşitlendi');
-      await page.getByRole('button', { name: 'Hesap ve uygulama ayarları' }).click();
-      await page.getByRole('button', { name: 'Bu cihazdan çıkış yap', exact: true }).click();
-      await page.getByRole('heading', { name: 'Buradan devam et.' }).waitFor();
+      await page.getByRole('button', { name: 'Profilim', exact: true }).click();
+      await page.getByRole('heading', { name: 'Profil', exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Çıkış', exact: true }).click();
+      await page.getByLabel('E-posta', { exact: true }).waitFor();
       assert.equal(await page.evaluate(() => localStorage.getItem('academic-os.auth.lhpcoabktuytafrmxjux')), null);
       const cached = await page.evaluate(async id => {
         const { loadAccount } = await import('./storage.mjs'); return loadAccount(id);

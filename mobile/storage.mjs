@@ -5,7 +5,7 @@ function open() {
     const request = indexedDB.open('academic-os-mobile', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('accounts');
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(new Error('Cihaz depolaması açılamadı. Tarayıcı ayarlarını kontrol et.'));
+    request.onerror = () => reject(new Error('Cihaz depolaması açılamadı.'));
   });
   return database;
 }
@@ -24,7 +24,7 @@ export async function saveAccount(userId, state) {
     const tx = db.transaction('accounts', 'readwrite');
     tx.objectStore('accounts').put(state, userId);
     tx.oncomplete = resolve;
-    tx.onabort = () => reject(new Error('Kayıt cihazda saklanamadı. Depolama alanını kontrol et.'));
+    tx.onabort = () => reject(new Error('Kayıt cihazda saklanamadı.'));
     tx.onerror = () => reject(tx.error);
   });
 }

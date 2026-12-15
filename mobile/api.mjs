@@ -1,7 +1,7 @@
 import { config } from './config.js';
 const timed = request => request.abortSignal(AbortSignal.timeout(15000));
 export function createBackend() {
-  if (!globalThis.supabase?.createClient) throw new Error('Giriş bileşeni yüklenemedi. Sayfayı yenile.');
+  if (!globalThis.supabase?.createClient) throw new Error('Giriş bileşeni yüklenemedi.');
   const client = globalThis.supabase.createClient(config.url, config.publishableKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: config.authStorageKey },
   });

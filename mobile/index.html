@@ -3,59 +3,224 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f2f3f5">
+  <meta name="theme-color" content="#f8f8f3">
   <meta name="description" content="Academic OS: günlük işler ve çalışma kaydı.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://lhpcoabktuytafrmxjux.supabase.co wss://lhpcoabktuytafrmxjux.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="icon" href="./assets/logo-32.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=4">
   <title>Academic OS</title>
   <script src="./vendor/supabase.js" defer></script>
-  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./app.mjs?v=4"></script>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="definitions" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="#e1f1ec"/><stop offset=".67" stop-color="#fff0cf"/><stop offset="1" stop-color="#ffe1b6"/>
+      </linearGradient>
+      <linearGradient id="water" x2="0" y2="1">
+        <stop stop-color="#afcfbf"/><stop offset="1" stop-color="#739e93"/>
+      </linearGradient>
+      <g id="cypress">
+        <path d="M0 0v-15" stroke="#735f43" stroke-width="2"/>
+        <path fill="currentColor" d="M0-55C-3-55-8-27-7-15S5 0 7-14 3-55 0-55"/>
+        <path fill="#163f39" opacity=".3" d="M0-55Q-7-32-6-14Q-5-5 0-6Z"/>
+      </g>
+      <g id="arch">
+        <path d="M0 0v-13a4 4 0 0 1 8 0V0" fill="#44665b"/>
+        <path d="M1 0v-13q0-3 3-4Q0-17 0-13V0" fill="#294d45"/>
+        <path d="M4-16V0M0-11h8" stroke="#edc39c" stroke-width=".9"/>
+      </g>
+      <symbol id="campus" viewBox="0 0 400 190">
+        <path fill="url(#sky)" d="M0 0h400v190H0z"/>
+        <circle fill="#ffdfab" cx="244" cy="66" r="38" opacity=".45"/>
+        <circle fill="#f9ba76" cx="244" cy="66" r="29"/>
+        <path fill="#fffff6" opacity=".8" d="M35 49q1-4 15-4 6-11 18-7 13-19 30-2 9-1 12 6 15-1 19 7ZM305 36q1-4 12-5 3-9 14-6 12-14 23 0 12-2 17 7 12 0 14 4Z"/>
+        <path d="M141 52q5-1 9 4 2-6 8-7m7-12q4 0 7 4 2-5 6-5m-1 26q4-1 7 3 2-5 6-6" fill="none" stroke="#57736c" stroke-width="1.7" stroke-linecap="round"/>
+        <path fill="#ced9bd" d="M0 98Q35 70 81 87T161 90Q203 68 239 87T308 80Q361 54 400 64V152H0Z"/>
+        <path fill="#96b9a3" d="M0 82q32-12 85 19 42 17 85 2t93 4q55-16 83-15l54 3v58H0Z"/>
+        <path fill="#689989" d="M0 93q51-2 84 17t92 10q70-15 81 14H0Z"/>
+        <path fill="url(#water)" d="M0 132h400v58H0z"/>
+        <path d="M0 132h289m-184 5h86m-121 8h51m12 0h22m35-4h49m-79 15h49m-95 8h60m-20 10h26" stroke="#e6e7c6" stroke-width="2" stroke-linecap="round" opacity=".86"/>
+        <path fill="#90ad78" d="M150 135q83-39 168-30t82-6v36Z"/>
+        <use href="#cypress" transform="translate(233 120) scale(.78)" color="#477764"/>
+        <use href="#cypress" transform="translate(247 119) scale(.98)" color="#396854"/>
+        <path fill="#fff0c9" d="M263 75h91v43h-91z"/>
+        <path fill="#e6b88c" d="M354 75h14v43h-14z"/>
+        <path fill="#b9684a" d="m253 78 14-17h89l18 17z"/>
+        <path fill="#984b38" d="m354 61-5 17h25l-18-17z"/>
+        <path d="M258 79h105" stroke="#e0a57a" stroke-width="3"/>
+        <use href="#arch" x="269" y="107"/><use href="#arch" x="282" y="107"/>
+        <use href="#arch" x="328" y="107"/><use href="#arch" x="341" y="107"/>
+        <path fill="#d7986d" d="m291 72 18-14 18 14v44h-36z"/>
+        <path fill="#ffebbf" d="M296 41h26v75h-26z"/>
+        <path fill="#ddaf84" d="M317 41h5v75h-5z"/>
+        <path d="M309 19V9" stroke="#785844" stroke-width="2"/>
+        <path fill="#c26140" d="M310 9q6-2 12 1l-12 4z"/>
+        <path fill="#47786d" d="m291 43 18-26 18 26z"/>
+        <path fill="#315c53" d="m309 17 7 26h11z"/>
+        <path d="M293 44h31m-29 24h28" stroke="#bc825b" stroke-width="2"/>
+        <circle cx="309" cy="56" r="8" fill="#fff7da" stroke="#b87951" stroke-width="1.5"/>
+        <path d="M309 51v5l4 2" fill="none" stroke="#715e43" stroke-width="1.5" stroke-linecap="round"/>
+        <path fill="#31574d" d="M302 116V94a7 7 0 1 1 14 0v22"/>
+        <path d="M309 94v22m-7-20h14" stroke="#c48f67" stroke-width="1.2"/>
+        <path fill="#b0ba79" d="M187 135q102-32 213-17v45Z"/>
+        <path d="M309 116q-49 4-18 12t-23 21" fill="none" stroke="#ffe2ae" stroke-width="5"/>
+        <use href="#cypress" transform="translate(372 132) scale(1.55)" color="#336b59"/>
+        <use href="#cypress" transform="translate(389 135) scale(1.16)" color="#578463"/>
+        <use href="#cypress" transform="translate(260 126) scale(.63)" color="#699069"/>
+        <path fill="#558669" d="M0 117q36-2 57 17t96 39l41 17H0Zm400-4q-43 19-82 20t-88 28l-45 29h215z"/>
+        <path fill="#345f50" d="M0 130q52 3 90 35t61 25H0Zm400 6q-30-2-53 10t-59 9q-35-5-93 35h205z"/>
+        <use href="#cypress" transform="translate(44 162) scale(1.65)" color="#2e6152"/>
+        <use href="#cypress" transform="translate(19 148) scale(1.05)" color="#477d61"/>
+        <use href="#cypress" transform="translate(64 166) scale(1.05)" color="#558364"/>
+        <path fill="#234d44" d="M0 154q13-14 26-6 11-6 26 10 17-10 25 8 24-4 30 12 21-5 34 12H0Zm400 3q-24-15-39 6-18-7-29 9-21-6-35 18h103z"/>
+        <path stroke="#ebba75" stroke-width="3" stroke-linecap="round" d="m26 174 2-1m10 8 1-2m18-7 2 1m286 3 2-1m19 6 2 1m13-16 1-2"/>
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 6l9 7 9-7"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM12 14v3"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></symbol>
+      <symbol id="i-hide" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.6Q16 3 22 12q-1.4 2.4-3.3 4M6 7Q4 8 2 12q6 10 14 6M10 10q-3 5 4 4"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-5l2 3m0-5v5h-5m5 4a8 8 0 0 1-14 5l-2-3m0 5v-5h5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M7 3v4m10-4v4M3 10h18M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3m2 10h2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1m-1 6h1m-1 6h1"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M10 6h11M10 13h11m-11 6h11M3 5l1.5 1.5L7 4m-4 8 1.5 1.5L7 11M3 19h3"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 21a3 3 0 0 1 0-6h13V3H6a3 3 0 0 0-3 3v12m3 3h14m-2-6v6M8 7h6m-6 4h4"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18m-13 0 1-3h6l1 3M5 6l1 13q0 2 2 2h8q2 0 2-2l1-13m-9 4v7m4-7v7"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+      <symbol id="i-profile" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v1"/></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m0-8h11m-4-4 4 4-4 4"/></symbol>
+    </defs>
+  </svg>
   <div class="app-wrap">
-    <header class="topbar"><a class="brand" href="./"><img src="./assets/logo-32.png" width="28" height="28" alt=""><span>Academic OS</span></a><span class="eyebrow">MOBİL</span><button id="account-button" class="avatar" hidden aria-label="Hesap ve uygulama ayarları">AO</button></header>
+    <header class="topbar">
+      <a class="brand" href="./"><img src="./assets/logo-256.png" width="40" height="40" alt="">Academic OS</a>
+      <button id="sync-button" class="icon-button" hidden aria-label="Şimdi eşitle" aria-describedby="sync-status">
+        <svg class="icon" aria-hidden="true"><use href="#i-sync"/></svg><span id="sync-dot" class="status-dot"></span>
+      </button>
+      <button id="account-button" class="avatar" hidden aria-label="Profilim" aria-controls="profile-section">AO</button>
+    </header>
     <main>
       <section id="login-screen" class="login-screen">
-        <div class="login-mark"><img src="./assets/logo.png" width="72" height="72" alt=""></div>
-        <p class="eyebrow">GÜNÜN, ELİNİN ALTINDA</p>
-        <h1>Buradan devam et.</h1>
-        <p class="lead">İşlerini hızlıca ekle.<br>Yaptıklarını unutmadan kaydet.</p>
+        <svg class="landscape" aria-hidden="true" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice"><use href="#campus"/></svg>
+        <h1 class="sr-only">Giriş</h1>
         <form id="login-form" class="login-form">
-          <label for="email">E-posta</label><input id="email" type="email" autocomplete="username" inputmode="email" required placeholder="E-posta adresin">
-          <label for="password">Şifre</label><input id="password" type="password" autocomplete="current-password" required placeholder="Uygulama hesabının şifresi">
-          <button id="login-button" type="submit" class="primary">Giriş yap <span aria-hidden="true">↗</span></button>
+          <label for="email">E-posta</label>
+          <div class="field"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><input id="email" type="email" autocomplete="username" inputmode="email" required></div>
+          <label for="password">Şifre</label>
+          <div class="field">
+            <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><input id="password" type="password" autocomplete="current-password" required>
+            <button id="show-password" type="button" class="icon-button" aria-label="Şifreyi göster"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>
+          </div>
           <p id="login-error" class="error" role="alert"></p>
+          <button id="login-button" type="submit" class="primary">Giriş <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </form>
-        <p class="small muted">Uygulama için oluşturduğun e-posta ve şifreyi kullan.</p>
       </section>
       <section id="workspace" hidden>
-        <div class="heading"><div><p id="date-label" class="eyebrow"></p><h1 id="page-title">Bugün</h1></div><button id="sync-button" class="icon-button" aria-label="Şimdi eşitle">↻</button></div>
-        <div class="sync-line"><span id="sync-dot" class="status-dot"></span><span id="sync-status" role="status">Hazırlanıyor…</span></div>
+        <p id="sync-status" role="status">Hazırlanıyor…</p>
+        <div class="heading">
+          <svg class="landscape" aria-hidden="true" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice"><use href="#campus"/></svg>
+          <div class="heading-content">
+            <p id="date-label"></p>
+            <label class="date-picker" id="journal-picker" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span id="journal-day" aria-hidden="true"></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+              <input id="journal-date" type="date" aria-label="Günlük tarihi" required>
+            </label>
+            <h1 id="page-title">Bugün</h1>
+            <p id="open-count"></p>
+            <p id="journal-summary" hidden><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span id="journal-total">0 dk</span> çalışma</p>
+          </div>
+        </div>
         <div id="conflicts" class="conflicts" aria-live="polite"></div>
         <section id="tasks-section">
-          <div class="summary-card"><div><span class="eyebrow">BİR SONRAKİ ADIM</span><p id="next-task">Yeni bir iş ekle.</p></div><span id="open-count" class="count-bubble">0</span></div>
           <form id="task-form" class="quick-form">
-            <label class="sr-only" for="task-title">Yeni görev</label><div class="quick-row"><input id="task-title" maxlength="1000" placeholder="Yapacağın işi yaz…" autocomplete="off" required><button type="submit" class="add-button" aria-label="Görevi ekle">+</button></div>
-            <div class="quick-options"><label for="task-list" class="sr-only">Görev listesi</label><select id="task-list"><option value="genel">Genel</option></select><button type="button" id="new-list-button" class="text-button">+ Liste</button><label for="task-date" class="sr-only">Son tarih, isteğe bağlı</label><input id="task-date" type="date" title="Son tarih, isteğe bağlı" aria-label="Son tarih, isteğe bağlı"></div>
+            <div class="quick-row">
+              <label class="sr-only" for="task-title">Yeni görev</label>
+              <input id="task-title" maxlength="1000" placeholder="Yeni görev" autocomplete="off" required>
+              <button type="submit" class="add-button" aria-label="Görevi ekle"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            </div>
+            <div class="quick-options">
+              <label class="list-picker">
+                <svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>
+                <span id="selected-list" aria-hidden="true">Genel</span>
+                <select id="task-list" aria-label="Görev listesi"><option value="genel">Genel</option></select>
+                <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+              </label>
+              <button type="button" id="new-list-button" class="text-button" aria-label="Yeni liste oluştur"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Liste</span></button>
+              <label class="date-picker"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span id="task-day" aria-hidden="true">Tarih</span><input id="task-date" type="date" aria-label="Son tarih, isteğe bağlı"></label>
+              <button type="button" id="clear-date" class="icon-button" aria-label="Tarihi kaldır" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
           </form>
-          <div class="section-heading"><h2 id="task-list-heading">Bugün ve bekleyenler</h2><span class="muted small" id="task-count"></span></div>
+          <h2 class="sr-only">Açık görevler</h2>
           <div id="task-list-items" class="task-list"></div>
-          <details id="completed-tasks" class="completed"><summary>Tamamlananlar <span id="done-count">0</span></summary><div id="done-items" class="task-list"></div></details>
+          <details id="completed-tasks" class="completed">
+            <summary><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Tamamlananlar <span id="done-count">0</span></summary>
+            <div id="done-items" class="task-list"></div>
+          </details>
         </section>
         <section id="journal-section" hidden>
-          <div class="journal-summary"><div><span class="eyebrow">KAYDETTİĞİN ÇALIŞMA</span><p id="journal-total">0 dk</p></div><label class="sr-only" for="journal-date">Günlük tarihi</label><input id="journal-date" type="date" required></div>
-          <form id="activity-form" class="activity-form"><label for="activity-input">Bugün ne yaptın?</label><textarea id="activity-input" rows="2" maxlength="1100" placeholder="30 dk kontrol çalıştım" required></textarea><p class="small muted">Saat aralığı da olur: 10:30–11:15 soru çözdüm</p><div id="activity-link" class="linked-task" hidden></div><button type="submit" class="primary">Çalışmayı kaydet <span aria-hidden="true">↗</span></button><p id="activity-error" class="error" role="alert"></p></form>
-          <div class="section-heading"><h2>Günün kayıtları</h2></div><div id="activity-items" class="activity-list"></div>
+          <form id="activity-form" class="activity-form">
+            <label class="sr-only" for="activity-input">Süre ve çalışma</label>
+            <textarea id="activity-input" rows="2" maxlength="1100" placeholder="30 dk devre analizi" required></textarea>
+            <div id="activity-link" class="linked-task" hidden></div>
+            <p id="activity-error" class="error" role="alert"></p>
+            <button type="submit" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Kaydet</button>
+          </form>
+          <h2 class="sr-only">Kayıtlar</h2>
+          <div id="activity-items" class="activity-list"></div>
+        </section>
+        <section id="profile-section" aria-labelledby="page-title" hidden>
+          <div class="profile-card">
+            <div class="identity">
+              <span id="profile-avatar" class="avatar" aria-hidden="true"></span>
+              <div>
+                <h2 id="account-name"></h2>
+                <p id="account-email"></p>
+              </div>
+            </div>
+            <dl class="profile-totals">
+              <div><dt>Tamamlanan görev</dt><dd id="profile-done"></dd></div>
+              <div><dt>Toplam çalışma</dt><dd id="profile-time"></dd></div>
+            </dl>
+          </div>
+          <div class="profile-card profile-sync">
+            <div>
+              <h2>Eşitleme</h2>
+              <p id="profile-status" class="small muted"></p>
+            </div>
+            <button id="profile-sync-button" class="icon-button" aria-label="Şimdi eşitle" aria-describedby="profile-status">
+              <svg class="icon" aria-hidden="true"><use href="#i-sync"/></svg>
+            </button>
+          </div>
+          <button id="install-button" class="secondary" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Ana ekrana ekle</button>
+          <button id="logout-button" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Çıkış</button>
         </section>
       </section>
     </main>
-    <nav id="bottom-nav" class="bottom-nav" hidden aria-label="Ana gezinme"><button data-tab="today" class="active" aria-current="page"><span aria-hidden="true">⌂</span>Bugün</button><button data-tab="tasks"><span aria-hidden="true">☑</span>Tüm işler</button><button data-tab="journal"><span aria-hidden="true">▤</span>Günlük</button></nav>
+    <nav id="bottom-nav" class="bottom-nav" hidden aria-label="Ana gezinme">
+      <button data-tab="today" class="active" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Bugün</button>
+      <button data-tab="tasks"><svg class="icon" aria-hidden="true"><use href="#i-tasks"/></svg>Tüm işler</button>
+      <button data-tab="journal"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Günlük</button>
+      <button data-tab="profile" aria-controls="profile-section"><svg class="icon" aria-hidden="true"><use href="#i-profile"/></svg>Profil</button>
+    </nav>
     <p id="toast" class="toast" role="status" hidden></p>
   </div>
-  <dialog id="account-dialog"><form method="dialog" class="dialog-heading"><h2>Hesabın</h2><button class="icon-button" aria-label="Kapat">×</button></form><p id="account-email"></p><p class="small muted">Bu cihazdaki kayıtların bu hesaba bağlıdır.</p><button id="install-button" class="secondary" hidden>Ana ekrana ekle</button><button id="logout-button" class="secondary">Bu cihazdan çıkış yap</button><p class="small muted">Çıkışta bu cihazın kişisel önbelleği temizlenir.</p></dialog>
-  <dialog id="list-dialog"><form id="list-form"><div class="dialog-heading"><h2>Yeni liste</h2><button type="button" id="close-list" class="icon-button" aria-label="Kapat">×</button></div><label for="list-name">Liste adı</label><input id="list-name" maxlength="80" required placeholder="Örneğin: Dersler"><button class="primary" type="submit">Listeyi oluştur</button></form></dialog>
+  <dialog id="list-dialog" aria-labelledby="list-heading">
+    <form id="list-form">
+      <div class="dialog-heading"><h2 id="list-heading">Yeni liste</h2><button type="button" id="close-list" class="icon-button" aria-label="Kapat"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <label for="list-name">Liste adı</label>
+      <input id="list-name" maxlength="80" required>
+      <p id="list-error" class="error" role="alert"></p>
+      <button class="primary" type="submit">Oluştur</button>
+    </form>
+  </dialog>
   <noscript>Academic OS için tarayıcında JavaScript açık olmalı.</noscript>
 </body>
 </html>

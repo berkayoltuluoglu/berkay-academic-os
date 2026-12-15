@@ -19,13 +19,34 @@ function button(text, label, action, className = 'text-button') {
   if (label) element.setAttribute('aria-label', label);
   element.addEventListener('click', () => Promise.resolve(action()).catch(showError)); return element;
 }
-function showError(error) { toast(error?.message || 'İşlem tamamlanamadı. Girdin korundu.'); }
+function iconButton(icon, label, action, className = 'icon-button') {
+  const control = button('', label, action, className);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS(svg.namespaceURI, 'use');
+  svg.setAttribute('class', 'icon'); svg.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', '#i-' + icon);
+  svg.append(use); control.append(svg); control.title = label;
+  return control;
+}
+function formatDay(date, options = {}) {
+  return new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', ...options })
+    .format(new Date(date + 'T12:00:00'));
+}
+function updateTaskDate() {
+  const value = $('task-date').value;
+  $('task-day').textContent = value ? formatDay(value, value.slice(0, 4) === today().slice(0, 4) ? {} : { year: 'numeric' }) : 'Tarih';
+  $('clear-date').hidden = !value;
+}
+function updateListLabel() {
+  $('selected-list').textContent = $('task-list').selectedOptions[0]?.textContent || 'Genel';
+}
+function showError(error) { toast(error?.message || 'İşlem tamamlanamadı.'); }
 function toast(message) {
   clearTimeout(toastTimer); $('toast').textContent = message; $('toast').hidden = false;
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2800);
 }
 async function stored(work) {
-  const account = user; if (!account) throw new Error('Önce giriş yap.');
+  const account = user; if (!account) throw new Error('Oturum açık değil.');
   return accountLock(account.id, async () => {
     if (user?.id !== account.id) throw new Error('Oturum değişti.');
     const fresh = await loadAccount(account.id), result = await work(fresh);
@@ -35,7 +56,8 @@ async function stored(work) {
 }
 function change(kind, id, payload, deleted = false) {
   return stored(fresh => enqueue(fresh, kind, id, payload, deleted)).then(() => {
-    toast(navigator.onLine ? 'Cihaza kaydedildi.' : 'Cihaza kaydedildi. Bağlantıda gönderilecek.');
+    if (kind === 'task' && !deleted && tab === 'today' && payload.date > today())
+      toast('Tüm işlere eklendi.');
     void synchronize();
   });
 }
@@ -45,8 +67,12 @@ async function activate(account) {
   localStorage.setItem(hintKey, JSON.stringify({ id: account.id, email: account.email }));
   $('login-screen').hidden = true; $('workspace').hidden = false;
   $('bottom-nav').hidden = false; $('account-button').hidden = false;
+  $('sync-button').hidden = false;
+  const name = account.user_metadata?.full_name;
+  $('account-name').textContent = typeof name === 'string' && name.trim() ? name.trim() : 'Hesap';
   $('account-email').textContent = account.email || '';
-  $('account-button').textContent = (account.email || 'AO').slice(0, 2).toLocaleUpperCase('tr');
+  $('profile-avatar').textContent = $('account-button').textContent =
+    (account.email || 'AO').slice(0, 2).toLocaleUpperCase('tr');
   try { const loaded = await loadAccount(account.id); if (generation !== token) return; state = loaded; render(); void synchronize(); }
   catch (error) { showError(error); }
 }
@@ -54,7 +80,10 @@ function showLogin() {
   generation++; user = null; state = emptyState(); syncing = false;
   $('login-screen').hidden = false; $('workspace').hidden = true;
   $('bottom-nav').hidden = true; $('account-button').hidden = true;
-  $('account-dialog').close();
+  $('sync-button').hidden = true;
+  tab = 'today';
+  $('list-dialog').close();
+  $('toast').hidden = true;
 }
 
 async function synchronize() {
@@ -82,9 +111,9 @@ async function synchronize() {
         state = disk; render(); channel?.postMessage({ userId: account.id });
       });
       const error = await syncPass(snapshot, backend.api, persist);
-      if (error) lastError = 'Bağlantı kurulamadı. Kayıtların cihazda bekliyor.';
+      if (error) lastError = 'Bağlantı kurulamadı.';
     } catch (error) { lastError = error.code === 'PGRST301' || error.status === 401
-      ? 'Oturumunu yenilemek için tekrar giriş yap.' : 'Eşitlenemedi. Kayıtların cihazda korunuyor.'; }
+      ? 'Oturum süresi doldu.' : 'Eşitlenemedi.'; }
     finally { if (generation === token) {
       syncing = false; render();
       const sendable = state.pending.some(op => op.status === 'queued' && !state.pending.some(other =>
@@ -100,9 +129,12 @@ function renderStatus() {
   const count = state.pending.length;
   $('sync-dot').className = `status-dot${syncing ? ' spinning' : (!navigator.onLine || count || lastError) ? ' waiting' : ''}`;
   $('sync-status').textContent = syncing ? 'Eşitleniyor…' : !navigator.onLine
-    ? `Çevrimdışı${count ? ` · ${count} değişiklik cihazda` : ' · cihazdaki kayıtlar'}`
+    ? `Çevrimdışı${count ? ` · ${count} değişiklik cihazda` : ''}`
     : lastError || (count ? `${count} değişiklik bekliyor` : state.syncedAt ? 'Tüm değişiklikler eşitlendi' : 'Henüz eşitlenmedi');
-  $('sync-button').disabled = syncing || !navigator.onLine;
+  $('sync-button').disabled = $('profile-sync-button').disabled = syncing || signingOut || !navigator.onLine;
+  $('sync-button').title = $('sync-status').textContent;
+  $('sync-status').classList.toggle('sr-only', tab === 'profile' || (navigator.onLine && (syncing || !count) && !lastError));
+  $('profile-status').textContent = $('sync-status').textContent;
   $('logout-button').disabled = syncing || signingOut;
 }
 function renderConflicts() {
@@ -130,91 +162,112 @@ function renderConflicts() {
 function render() {
   if (!user) return; renderStatus(); renderConflicts();
   const currentDay = today(), rows = visibleRows(state), tasks = rows.filter(r => r.entity_kind === 'task');
-  $('date-label').textContent = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'long' }).format(new Date());
-  $('page-title').textContent = { today: 'Bugün', tasks: 'Tüm işler', journal: 'Bugün ne yaptım?' }[tab];
-  $('tasks-section').hidden = tab === 'journal'; $('journal-section').hidden = tab !== 'journal';
+  $('date-label').textContent = formatDay(currentDay, { month: 'long', weekday: 'long' });
+  $('page-title').textContent = { today: 'Bugün', tasks: 'Tüm işler', journal: 'Günlük', profile: 'Profil' }[tab];
+  const profile = tab === 'profile';
+  $('account-button').hidden = $('sync-button').hidden = profile;
+  $('date-label').hidden = $('open-count').hidden = $('tasks-section').hidden = tab === 'journal' || profile;
+  $('journal-picker').hidden = $('journal-summary').hidden = tab !== 'journal';
+  $('journal-section').hidden = tab !== 'journal';
+  $('profile-section').hidden = !profile;
   document.querySelectorAll('[data-tab]').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === tab);
     if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
   });
+  if (profile) {
+    $('profile-done').textContent = tasks.filter(r => r.payload.status === 'Tamamlandı').length;
+    $('profile-time').textContent = totalDuration(rows.filter(r => r.entity_kind === 'activity'));
+    return;
+  }
   const selectedList = $('task-list').value || 'genel';
   const lists = [{ entity_id: 'genel', payload: { name: 'Genel' } }, ...rows.filter(r => r.entity_kind === 'task_list' && r.entity_id !== 'genel')];
   $('task-list').replaceChildren(...lists.map(list => {
     const option = node('option', '', list.payload.name); option.value = list.entity_id; return option;
   }));
   if (lists.some(list => list.entity_id === selectedList)) $('task-list').value = selectedList;
+  updateListLabel();
   let open = tasks.filter(r => r.payload.status !== 'Tamamlandı');
-  $('open-count').textContent = open.length;
   const due = r => r.payload.date || '9999-99-99';
   open.sort((a, b) => due(a).localeCompare(due(b)) || a.payload.title.localeCompare(b.payload.title, 'tr'));
-  const current = open.filter(r => !r.payload.date || r.payload.date <= currentDay);
-  $('next-task').textContent = (current[0] || open[0])?.payload.title || 'Yeni bir iş ekle.';
-  if (tab === 'today') open = current;
-  $('task-list-heading').textContent = tab === 'today' ? 'Bugün ve bekleyenler' : 'Yapılacaklar';
-  $('task-count').textContent = `${open.length} iş`;
-  $('task-list-items').replaceChildren(...open.map(taskCard));
-  if (!open.length) $('task-list-items').append(empty('Biraz alan açıldı.', tab === 'today' ? 'Bugün için bekleyen işin yok. Yeni bir iş ekleyebilir veya tüm işlerine bakabilirsin.' : 'İlk işini yukarıdan ekle.'));
+  if (tab === 'today') open = open.filter(r => !r.payload.date || r.payload.date <= currentDay);
+  $('open-count').textContent = open.length ? `${open.length} açık görev` : 'Açık görev yok';
+  const names = new Map(lists.map(list => [list.entity_id, list.payload.name]));
+  const card = row => taskCard(row, names.get(row.payload.listId || 'genel'), currentDay);
+  $('task-list-items').replaceChildren(...open.map(card));
   const done = tasks.filter(r => r.payload.status === 'Tamamlandı');
-  $('done-count').textContent = done.length; $('done-items').replaceChildren(...done.map(taskCard));
+  $('done-count').textContent = done.length; $('done-items').replaceChildren(...done.map(card));
+  $('completed-tasks').hidden = !done.length;
   $('journal-date').max = currentDay;
   if (!$('journal-date').value) $('journal-date').value = currentDay;
-  const activities = rows.filter(r => r.entity_kind === 'activity' && r.payload.date === $('journal-date').value);
+  const selectedDay = $('journal-date').value;
+  $('journal-day').textContent = formatDay(selectedDay, { year: 'numeric' });
+  const activities = rows.filter(r => r.entity_kind === 'activity' && r.payload.date === selectedDay);
   activities.sort((a, b) => (a.payload.start || '99:99').localeCompare(b.payload.start || '99:99'));
-  $('journal-total').textContent = minutesLabel(activities.reduce((sum, r) => sum + (Number(r.payload.minutes) || 0), 0));
+  $('journal-total').textContent = totalDuration(activities);
   $('activity-items').replaceChildren(...activities.map(activityCard));
-  if (!activities.length) $('activity-items').append(empty('Bugünün kaydı burada başlayacak.', 'Kısa bir satır yeter: ne yaptın, ne kadar sürdü?'));
   $('activity-link').hidden = !linkedTask;
   if (linkedTask) {
     const task = tasks.find(r => r.entity_id === linkedTask);
     $('activity-link').replaceChildren(node('span', '', `Bağlı iş: ${task?.payload.title || 'Görev'}`),
-      button('×', 'Görev bağlantısını kaldır', () => { linkedTask = ''; render(); }));
+      iconButton('close', 'Görev bağlantısını kaldır', () => { linkedTask = ''; render(); }));
   }
 }
-function empty(title, detail) { const box = node('div', 'empty'); box.append(node('h3', '', title), node('p', '', detail)); return box; }
-function taskCard(row) {
+function totalDuration(activities) {
+  return minutesLabel(activities.reduce((sum, r) => sum + (Number(r.payload.minutes) || 0), 0));
+}
+function taskCard(row, listName, currentDay) {
   const done = row.payload.status === 'Tamamlandı', card = node('article', `task-card${done ? ' done' : ''}`);
-  const toggle = button(done ? '✓' : '', `${row.payload.title}: ${done ? 'yeniden aç' : 'tamamla'}`, async () => {
+  const toggle = iconButton('check', `${row.payload.title}: ${done ? 'yeniden aç' : 'tamamla'}`, async () => {
     await stored(fresh => {
       const latest = visibleRows(fresh).find(r => keyOf(r) === keyOf(row));
-      if (!latest) throw new Error('Bu kayıt değişti. Sayfayı yenile.');
+      if (!latest) throw new Error('Kayıt değişti.');
       enqueue(fresh, 'task', row.entity_id, { ...latest.payload, status: latest.payload.status === 'Tamamlandı' ? 'Bekliyor' : 'Tamamlandı' });
     }); void synchronize();
   }, 'check-button');
   toggle.setAttribute('aria-pressed', String(done));
   const content = node('div', 'task-content'); content.append(node('h3', '', row.payload.title));
   const meta = node('div', 'task-meta');
+  if (listName) meta.append(node('span', 'list-name', listName));
   if (row.payload.date) {
-    const date = node('span', row.payload.date < today() && !done ? 'overdue' : '', row.payload.date === today() ? 'Bugün' : row.payload.date.split('-').reverse().join('.'));
+    const date = node('span', row.payload.date < currentDay && !done ? 'overdue' : '', row.payload.date === currentDay ? 'Bugün' :
+      validDate(row.payload.date) ? formatDay(row.payload.date, row.payload.date.slice(0,4) === currentDay.slice(0,4) ? {} : { year: 'numeric' }) : 'Geçersiz tarih');
     meta.append(date);
   }
   if (row.local) meta.append(node('span', '', 'Cihazda'));
   if (meta.childElementCount) content.append(meta);
   const actions = node('div', 'task-actions');
-  if (!done) actions.append(button('Süre kaydet', '', () => {
-    linkedTask = row.entity_id; tab = 'journal'; $('activity-input').value = row.payload.title; render();
+  if (!done) actions.append(iconButton('clock', `${row.payload.title}: süre kaydet`, () => {
+    linkedTask = row.entity_id; tab = 'journal'; $('journal-date').value = today(); $('activity-input').value = row.payload.title; render();
     $('activity-input').focus(); $('activity-input').setSelectionRange(0, 0);
   }));
-  actions.append(button('Sil', `${row.payload.title}: sil`, async () => {
+  actions.append(iconButton('trash', `${row.payload.title}: sil`, async () => {
     if (confirm('Bu görev silinsin mi?')) await change('task', row.entity_id, {}, true);
   }));
-  content.append(actions); card.append(toggle, content); return card;
+  card.append(toggle, content, actions); return card;
 }
 function activityCard(row) {
   const card = node('article', 'activity-card'), body = node('div', 'activity-content');
-  body.append(node('span', 'eyebrow', row.payload.start ? `${row.payload.start}–${row.payload.end}` : 'SÜRESİYLE'), node('h3', '', row.payload.title));
-  card.append(body, node('span', 'duration', minutesLabel(row.payload.minutes)), button('×', `${row.payload.title}: kaydı sil`, async () => {
+  body.append(node('h3', '', row.payload.title));
+  if (row.payload.start) body.append(node('span', 'small muted', `${row.payload.start}–${row.payload.end}`));
+  card.append(body, node('span', 'duration', minutesLabel(row.payload.minutes)), iconButton('trash', `${row.payload.title}: kaydı sil`, async () => {
     if (confirm('Bu çalışma kaydı silinsin mi?')) await change('activity', row.entity_id, {}, true);
   }, 'icon-button')); return card;
 }
 
+function showPassword(visible) {
+  $('password').type = visible ? 'text' : 'password';
+  $('show-password').setAttribute('aria-label', visible ? 'Şifreyi gizle' : 'Şifreyi göster');
+  $('show-password').querySelector('use').setAttribute('href', visible ? '#i-hide' : '#i-eye');
+}
+$('show-password').addEventListener('click', () => showPassword($('password').type === 'password'));
 $('login-form').addEventListener('submit', async event => {
   event.preventDefault(); $('login-button').disabled = true; $('login-error').textContent = '';
   try {
     const { data, error } = await backend.client.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
     if (error) throw error; await activate(data.user);
   } catch (error) { $('login-error').textContent = error.code === 'email_not_confirmed'
-    ? 'E-posta adresini doğruladıktan sonra tekrar dene.' : navigator.onLine ? 'Giriş yapılamadı. E-posta ve şifreni kontrol et.' : 'İlk giriş için internet bağlantısı gerekiyor.'; }
-  finally { $('password').value = ''; $('login-button').disabled = false; }
+    ? 'E-posta henüz doğrulanmadı.' : navigator.onLine ? 'Giriş yapılamadı.' : 'İlk giriş için internet gerekli.'; }
+  finally { $('password').value = ''; showPassword(false); $('login-button').disabled = false; }
 });
 $('task-form').addEventListener('submit', async event => {
   event.preventDefault(); const title = $('task-title').value.trim(), date = $('task-date').value || null;
@@ -222,14 +275,14 @@ $('task-form').addEventListener('submit', async event => {
   const submit = event.submitter; if (submit) submit.disabled = true;
   try { await change('task', uuid(), { title, date, description: '', status: 'Bekliyor', dueTime: null,
     priority: 'Normal', estimatedMinutes: 0, loggedMinutes: 0, subtasks: [], listId: $('task-list').value || 'genel' });
-    $('task-title').value = ''; $('task-date').value = ''; $('task-title').focus(); }
+    $('task-title').value = ''; $('task-date').value = ''; updateTaskDate(); $('task-title').focus(); }
   catch (error) { showError(error); } finally { if (submit) submit.disabled = false; }
 });
 $('activity-form').addEventListener('submit', async event => {
   event.preventDefault(); $('activity-error').textContent = ''; const submit = event.submitter; if (submit) submit.disabled = true;
   try {
     const date = $('journal-date').value;
-    if (!validDate(date) || date > today()) throw new Error('Bugün veya geçmiş bir gün seç.');
+    if (!validDate(date) || date > today()) throw new Error('Geçersiz kayıt tarihi.');
     const parsed = parseActivity($('activity-input').value);
     await change('activity', uuid(), { ...parsed, date, taskId: linkedTask, focusId: '' });
     $('activity-input').value = ''; linkedTask = ''; render();
@@ -238,19 +291,28 @@ $('activity-form').addEventListener('submit', async event => {
 });
 $('list-form').addEventListener('submit', async event => {
   event.preventDefault(); const name = $('list-name').value.trim(); if (!name) return;
-  if (visibleRows(state).some(r => r.entity_kind === 'task_list' && r.payload.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr')) || name.toLocaleLowerCase('tr') === 'genel') { toast('Bu adla bir liste zaten var.'); return; }
-  try { const id = uuid(); await change('task_list', id, { id, name }); $('task-list').value = id; $('list-dialog').close(); $('list-name').value = ''; }
-  catch (error) { showError(error); }
+  if (visibleRows(state).some(r => r.entity_kind === 'task_list' && r.payload.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr')) || name.toLocaleLowerCase('tr') === 'genel') { $('list-error').textContent = 'Bu liste zaten var.'; return; }
+  try { const id = uuid(); await change('task_list', id, { id, name }); $('task-list').value = id; updateListLabel(); $('list-dialog').close(); $('list-name').value = ''; }
+  catch (error) { $('list-error').textContent = error.message; }
 });
-document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => { tab = button.dataset.tab; render(); }));
+function navigate(nextTab) {
+  $('toast').hidden = true; tab = nextTab; render(); window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.tab)));
+$('task-date').addEventListener('input', updateTaskDate);
+$('task-list').addEventListener('change', updateListLabel);
+$('clear-date').addEventListener('click', () => { $('task-date').value = ''; updateTaskDate(); });
+$('list-dialog').addEventListener('close', () => { $('list-error').textContent = ''; });
+$('list-name').addEventListener('input', () => { $('list-error').textContent = ''; });
 $('journal-date').addEventListener('change', render);
-$('sync-button').addEventListener('click', synchronize);
+$('sync-button').addEventListener('click', async () => { await synchronize(); if (user) toast($('sync-status').textContent); });
+$('profile-sync-button').addEventListener('click', synchronize);
 $('new-list-button').addEventListener('click', () => { $('list-dialog').showModal(); $('list-name').focus(); });
 $('close-list').addEventListener('click', () => $('list-dialog').close());
-$('account-button').addEventListener('click', () => $('account-dialog').showModal());
+$('account-button').addEventListener('click', () => navigate('profile'));
 $('logout-button').addEventListener('click', async () => {
   if (syncing || signingOut || !user) return;
-  if (state.pending.length && !confirm(`${state.pending.length} değişiklik henüz eşitlenmedi. Çıkış yaparsan bu cihazdaki bekleyen değişiklikler silinecek. Devam edilsin mi?`)) return;
+  if (state.pending.length && !confirm(`${state.pending.length} eşitlenmemiş değişiklik silinecek. Çıkış yapılsın mı?`)) return;
   const accountId = user.id; signingOut = true; generation++; renderStatus();
   try {
     await accountLock(accountId, () => clearAccount(accountId));
@@ -287,4 +349,4 @@ try {
     if (hint?.id) await activate(hint);
   }
   const { data } = await backend.client.auth.getSession(); if (data.session?.user) await activate(data.session.user);
-} catch { if (!user) $('login-error').textContent = 'Bağlantıyı kontrol edip yeniden giriş yap.'; }
+} catch { if (!user) $('login-error').textContent = 'Oturum açılamadı.'; }
