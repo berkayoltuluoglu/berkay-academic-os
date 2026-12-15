@@ -10,14 +10,18 @@ final class CloudSyncService implements AutoCloseable {
     private final Path root;
     private final GoogleCalendarService calendar;
     private final DriveSyncService drive;
-    private final ScheduledExecutorService workers=Executors.newScheduledThreadPool(2,r->{Thread t=new Thread(r,"academic-os-cloud-sync");t.setDaemon(true);return t;});
+    final MobileSyncController mobile;
+    private final ScheduledExecutorService workers=Executors.newScheduledThreadPool(3,r->{Thread t=new Thread(r,"academic-os-cloud-sync");t.setDaemon(true);return t;});
     private final CopyOnWriteArrayList<Runnable> listeners=new CopyOnWriteArrayList<>();
     private final CopyOnWriteArrayList<Runnable> dataListeners=new CopyOnWriteArrayList<>();
     private volatile boolean calendarAutomatic=true;
     private volatile String calendarStatus="Henüz senkronize edilmedi",driveStatus="Henüz senkronize edilmedi";
     CloudSyncService(Path root,GoogleCalendarService calendar,DriveSyncService drive){this.root=root;this.calendar=calendar;this.drive=drive;
+        mobile=new MobileSyncController(root, workers, this::notifyChange, () -> dataListeners.forEach(Runnable::run));
         try{Path path=root.resolve("data/sync/calendar.properties");if(Files.exists(path)){Properties p=new Properties();try(var reader=Files.newBufferedReader(path)){p.load(reader);}calendarAutomatic=Boolean.parseBoolean(p.getProperty("automatic","true"));}}catch(Exception error){calendarStatus=error.getMessage();}}
-    void start(){workers.scheduleWithFixedDelay(()->{if(calendarAutomatic)pollCalendar();},0,30,TimeUnit.SECONDS);
+    void start(){
+        workers.scheduleWithFixedDelay(mobile::poll,30,30,TimeUnit.SECONDS);
+        workers.scheduleWithFixedDelay(()->{if(calendarAutomatic)pollCalendar();},0,30,TimeUnit.SECONDS);
         workers.scheduleWithFixedDelay(()->{try{if(drive.automatic())pollDrive();}catch(Exception error){driveStatus=error.getMessage();notifyChange();}},0,30,TimeUnit.SECONDS);}
     void pollCalendar(){try{synchronizeCalendarNow();}catch(Exception error){calendarStatus="Takvim senkronizasyonu: "+error.getMessage();notifyChange();}}
     void synchronizeCalendarNow()throws Exception{

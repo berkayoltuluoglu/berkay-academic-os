@@ -140,6 +140,13 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
       await page.setViewportSize({ width: 390, height: 844 });
       await page.screenshot({ path: `${screenshots}/tasks.png`, fullPage: true });
     });
+    await t.test('a desktop rename of the built-in list keeps its stable ID', async () => {
+      rows.set('task_list:genel', { user_id: account.id, entity_kind: 'task_list', entity_id: 'genel',
+        payload: { id: 'genel', name: 'Gelen kutusu' }, row_version: 1, change_seq: ++seq, is_deleted: false });
+      await page.locator('#sync-button').click();
+      await page.waitForFunction(() => document.querySelector('#task-list option[value="genel"]')?.textContent === 'Gelen kutusu');
+      assert.equal(await page.locator('#task-list option[value="genel"]').count(), 1);
+    });
     await t.test('dates, list validation and long labels work on a small phone', async () => {
       await page.setViewportSize({ width: 320, height: 640 });
       const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);

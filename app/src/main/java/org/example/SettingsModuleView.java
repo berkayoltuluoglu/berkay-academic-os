@@ -73,7 +73,7 @@ public final class SettingsModuleView {
             new GoogleCalendarOAuthService().forget(profile.resolve("config/google-calendar-tokens"));
             new GoogleClassroomOAuthService().forget(profile.resolve("config/google-calendar-tokens"));
             new GoogleDriveOAuthService().forget(profile.resolve("config/google-calendar-tokens"));
-            return "Yerel Google bağlantıları kaldırıldı. Takvim, Classroom veya Google senkronizasyonu ekranından yeniden hesap seçebilirsin.";
+            return "Yerel Google bağlantıları kaldırıldı. Takvim, Classroom veya Senkronizasyon ekranından yeniden hesap seçebilirsin.";
         }, status::setText));
         Label googleHint = new Label("Google Calendar, Classroom ve Drive API'ları açık bir Google Cloud masaüstü OAuth istemcisi gerekir. Her kullanıcı kendi Google hesabıyla giriş yapar."); googleHint.setWrapText(true);
         updateView = new UpdateSettingsView(updates);

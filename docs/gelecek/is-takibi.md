@@ -1,6 +1,6 @@
 # Açık işler ve fikirler
 
-Son düzenleme: **12 Aralık 2026**. Bu dosya güncel iş takibinin tek başlangıcıdır.
+Son düzenleme: **15 Aralık 2026**. Bu dosya güncel iş takibinin tek başlangıcıdır.
 Eski ayrıntılar [23 Kasım günlüğünde](../gecmis/kararlar-2026-11-23.md) ve
 [13 Kasım listesindedir](../gecmis/kalan-isler-2026-11-13.md). Eski notun varlığı
 bir özelliğin hâlâ eksik veya bugün yeniden doğrulanmış olduğu anlamına gelmez.
@@ -9,9 +9,10 @@ bir özelliğin hâlâ eksik veya bugün yeniden doğrulanmış olduğu anlamın
 
 | ID | Durum | Kapsam ve kabul |
 | --- | --- | --- |
-| AOS-019 | Kısmen uygulandı | Bilgisayar kapalıyken kullanım: PWA görev/listeler/faaliyetler için yayında. APK ve gerçek Android kurulum kabulü, ders/ödev/sınav kapsamı açık. APK tercihinin amacı GitHub güncelleyicisi; [tasarım](android-apk.md). |
+| AOS-019 | Öncelik PWA | Görev, liste, faaliyet ve Profil ekranları için [Pages yayını](../simdi/mobil.md) ve gerçek telefonda kurulum kabulü öncelikli. Ders, ödev ve sınav kapsamı açık. [APK ve GitHub güncelleyicisi](android-apk.md) sonraki aşamada. |
+| AOS-021 | Planlandı, iki banka seçildi | [Banka SMS’lerinden telefonda harcama takibi](android-apk.md#banka-smslerinden-yerel-harcama-takibi). İlk sürümde Ziraat Bankası ve Yapı Kredi için firma ve tutar otomatik görünmeli. Mesaj ve işlem bilgileri telefonda kalmalı. Her banka için mesaj biçimi, izin, çevrimdışı kullanım ve tekrarlı teslim ayrı sınanacak. |
 | AOS-020 | Yapılacak | Kullanıcının seçtiği günlük hatırlatma ve görev uyarıları. Saat, sıklık ve sessiz saatler henüz seçilmedi. Önce telefonda yerel zamanlama; cihazlar arası değişiklikler için gerekirse sunucu bildirimi ayrıca tasarlanacak. Gerçek cihazda kapalı arayüz, yeniden başlatma, izin ve iptal/erteleme akışları denenmeli. |
-| AOS-014 | Kısmen uygulandı | Supabase ve ilk mobil istemci var. Masaüstü bağdaştırıcısı/veri aktarımı yok. Yerel kimlikler ve korumalı yazımlar korunmalı; görev/liste/faaliyet eşlemesi, eşzamanlı ve çevrimdışı düzenlemeler, tombstone ve işlem tekrarı doğrulanmalı. Ders/ödev/sınav/haftalık plan ile odak süreleri ayrıca genişletilecek. |
+| AOS-014 | Kaynakta hazır, cihaz kabulü bekliyor | [Masaüstü ve PWA](../simdi/mobil.md#masaüstüyle-eşitleme) görev, liste ve elle girilmiş faaliyetleri eşitliyor. Gerçek cihazlarda iki yönlü değişiklik, çevrimdışı kullanım ve çakışma seçimi kontrol edilecek. Ders/ödev/sınav/haftalık plan ve odak günlüğü ayrı kapsam. |
 
 ## Önceki isteklerden açık kalanlar
 

@@ -180,7 +180,9 @@ function render() {
     return;
   }
   const selectedList = $('task-list').value || 'genel';
-  const lists = [{ entity_id: 'genel', payload: { name: 'Genel' } }, ...rows.filter(r => r.entity_kind === 'task_list' && r.entity_id !== 'genel')];
+  const defaultList = rows.find(r => r.entity_kind === 'task_list' && r.entity_id === 'genel')
+    || { entity_id: 'genel', payload: { name: 'Genel' } };
+  const lists = [defaultList, ...rows.filter(r => r.entity_kind === 'task_list' && r.entity_id !== 'genel')];
   $('task-list').replaceChildren(...lists.map(list => {
     const option = node('option', '', list.payload.name); option.value = list.entity_id; return option;
   }));

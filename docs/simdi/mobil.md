@@ -7,7 +7,13 @@ ve uygulamayı çalıştırmak için Node/npm kurulumu gerektirmez. Statik dosya
 ## Mevcut akış
 
 - E-posta/şifreyle giriş, oturum yenileme ve cihazdan çıkış.
+- Alt menüdeki Profil sekmesi ve sağ üstteki avatar aynı ekranı açar. Burada
+  hesap bilgileri, tamamlanan görev sayısı, tüm günlük kayıtlarının toplam süresi,
+  eşitleme durumu ve çıkış bulunur.
 - Bugün ve tüm işler; hızlı görev ekleme, tarih/liste seçme, tamamlama/silme.
+- Bugün sayacı tarihsiz, gecikmiş ve bugüne ait açık görevleri gösterir. İleri
+  tarihli görevler Tüm işler sekmesindedir. Görev satırındaki saat düğmesi
+  o görev için süre girebileceğin Günlük ekranını açar.
 - Elle faaliyet kaydı; süre veya saat aralığı, geçmiş gün ve günlük toplam.
 - Hesaba özel IndexedDB önbelleği ve kalıcı gönderim kuyruğu.
 - Aynı işlem kimliğiyle tekrar gönderim; sürüm çakışmasında açık kullanıcı seçimi.
@@ -18,6 +24,32 @@ ve uygulamayı çalıştırmak için Node/npm kurulumu gerektirmez. Statik dosya
 hesabı oluşturulmuş olmalıdır. İstemci `aos_apply_change` RPC'sini kullanır.
 `config.js` yalnızca herkese açık proje URL'sini ve publishable key'i içerir.
 Secret/service_role anahtarı veya kullanıcı şifresi bu klasöre eklenmez.
+
+## Masaüstüyle eşitleme
+
+Kaynak koddan oluşturulan masaüstü sürümünde **Araçlar → Senkronizasyon → Mobil**
+sekmesi bulunur. Bu özellik yayımlanmış 1.6.1 paketinde yoktur.
+
+1. Telefonda kullanılan Academic OS hesabıyla giriş yapılır.
+2. Hesap adresi ve bilgisayardaki görev, liste ve elle girilmiş faaliyet sayıları
+   görülür. **Eşitlemeyi başlat** ile iki yöndeki aktarım başlar. Görev notları,
+   alt görevler, tarih, saat, durum, öncelik, süre alanları ve liste ilişkisi dahildir.
+3. Masaüstü oturumu açıkken 30 saniyede bir kontrol yapılır. **Şimdi eşitle**
+   hemen kontrol eder. PWA açılışta, ön plana geldiğinde ve açıkken düzenli yenilenir.
+4. Çakışmalarda iki sürüm gösterilir. Seçimden sonra kayıt yeniden değişmişse
+   güncel sürümler tekrar karşılaştırılır. Ayrı kimlikli iki liste aynı adı taşıyorsa
+   masaüstü listesine farklı bir ad verildikten sonra eşitleme yeniden başlatılabilir.
+
+Şifre ve oturum anahtarları diske kaydedilmez. Masaüstü tamamen kapatıldığında
+yeniden giriş gerekir. Çıkış yerel kayıtları ve profilin hesap bağlantısını korur.
+Aynı profil başka bir hesapla eşitlenemez. Çevrimdışı düzenlemeler yerel dosyalarda
+kalır. Son başarılı sürümle farklar bağlantı döndüğünde gönderilir. Yanıtı alınamayan
+işlemler aynı kimlikle tekrarlanır. Sürüm, hesap kimliği, çakışmalar ve gönderim
+kuyruğu profilin `data/sync/mobile.json` dosyasındadır.
+
+Telefon ve masaüstü aynı Supabase projesini ve mevcut `aos_apply_change` işlevini
+kullanır. Yeni SQL kurulumu gerekmez. Ders bağlantıları, odak günlüğü, belgeler ve
+finans kayıtları bu aktarımın dışındadır.
 
 ## Bilgisayarda deneme
 
@@ -53,7 +85,7 @@ Telefonun erişmesi ve PWA kurulumu için HTTPS barındırma gerekir. Bilgisayar
 `tests/`, `test-artifacts/`, geliştirme kılavuzları ve yerel sunucu aracı yayımlanmamalıdır.
 URL kök veya alt klasör olabilir; uygulama yolları görelidir. Chrome'da siteyi
 açıp menüden Ana ekrana ekle/Uygulamayı yükle seçilir. Uygulama içindeki kurulum
-düğmesi tarayıcı kurulum teklifi verdiğinde hesap menüsünde görünür.
+düğmesi tarayıcı kurulum teklifi verdiğinde Profil sekmesinde görünür.
 
 Pages paketlemesi shell sürümünü dosya içeriğinden otomatik üretir. İlk kurulumda
 tüm shell dosyaları indirilir. Yeni service worker, mevcut sayfalar kapanınca etkinleşir.
@@ -65,7 +97,8 @@ Hesap verileri shell sürümü değişiminden ayrı saklanır.
 node --test mobile/tests/core.test.mjs
 ```
 
-Tarayıcı testi ayrı bir `playwright-core` 1.66.0 ortamı ve Chromium/Edge kullanır:
+Tarayıcı testi ayrı bir `playwright-core` ortamı ve Chromium/Edge kullanır.
+15 Aralık 2026 tarihli yerel kontrolde Playwright Core 1.55.0 ve Chromium 140 kullanıldı.
 
 ```sh
 node --test mobile/tests/browser.test.mjs
@@ -77,14 +110,14 @@ Gerekirse `PLAYWRIGHT_MODULE` değişkenine paketin `index.mjs` file URL'sini,
 Testler gerçek Supabase JavaScript istemcisini kullanır fakat ağı test
 cevaplarıyla karşılar. Gerçek kullanıcı şifresi veya bulut verisi kullanılmaz.
 
-Yerelde 14 veri/kuyruk testi ve 9 tarayıcı senaryosu (üst testle birlikte 10)
+Yerelde 14 veri/kuyruk testi ve 12 tarayıcı senaryosu (üst testle birlikte 13)
 doğrulandı. Giriş, hatalı parola, kayıt, HTML enjeksiyonunun engellenmesi,
 çevrimdışı yenileme, yeniden eşitleme, çakışma ve çıkış önbelleği sınanır.
 Yerel gerçek hesap girişi kullanıcı tarafından doğrulandı; gerçek Android kurulumu kullanıcı kabul adımıdır.
 
 ## Kapsam sınırı
 
-Masaüstü kayıtlarının Supabase aktarımı, ders/ödev/sınav kapsamı, odak süreleri ve
+Ders/ödev/sınav kapsamı, odak günlüğü ve
 telefon bildirimleri henüz uygulanmadı. Açık işler [iş takibinde](../gelecek/is-takibi.md),
 APK ve kendi güncelleyicimiz [Android planında](../gelecek/android-apk.md) tutulur.
 

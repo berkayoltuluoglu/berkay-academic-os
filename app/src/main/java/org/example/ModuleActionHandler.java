@@ -102,7 +102,7 @@ public class ModuleActionHandler {
             switch (moduleId.toLowerCase()) {
                 case "sync":
                     cloudView = new CloudSyncModuleView(cloud); VBox syncPanel=cloudView.build(); centerArea.getChildren().setAll(syncPanel);
-                    VBox.setVgrow(syncPanel,javafx.scene.layout.Priority.ALWAYS);statusUpdater.update("Durum: Google senkronizasyonu açık");return true;
+                    VBox.setVgrow(syncPanel,javafx.scene.layout.Priority.ALWAYS);statusUpdater.update("Durum: Senkronizasyon açık");return true;
                 case "today":
                     todayView = new TodayModuleView(projectRoot, navigate, focus, false);
                     VBox todayPanel = todayView.build();

@@ -1,4 +1,4 @@
-# Academic OS 1.6.1 — Windows kurulumu, güncelleme ve dış ajanla planlama
+# Academic OS 1.7.0 — Windows kurulumu, güncelleme ve dış ajanla planlama
 
 Windows 10/11 x64 içindir. Java 21, JavaFX ve planlama CLI'ı pakettedir; Java, Python veya Gradle kurman gerekmez.
 UART ve script modülleri Windows menüsünde kapalıdır. Uygulamanın içinde model veya AI API anahtarı bulunmaz.
@@ -6,7 +6,7 @@ Kahverengi komut simgeli logo uygulama, pencere, tepsi, Windows kısayolları, s
 
 ## Kurulum
 
-1. `BerkayAcademicOS-1.6.1-setup.exe` dosyasını Windows'a kopyalayıp çalıştır.
+1. `BerkayAcademicOS-1.7.0-setup.exe` dosyasını Windows'a kopyalayıp çalıştır.
 2. Kurulum sonunda Academic OS'u aç. Varsayılan program klasörü `%LOCALAPPDATA%\Programs\BerkayAcademicOS`.
 3. Kayıtlar `%LOCALAPPDATA%\BerkayAcademicOS` altında tutulur; Ayarlar'da veri konumunu görebilirsin.
    Güncelleme ve kaldırma bu ayrı profili silmez. Program klasörünü veri klasörü olarak seçme.
@@ -18,7 +18,7 @@ Paket dijital imzasızdır; Windows yayıncıyı doğrulanmamış gösterebilir.
 dosyanın aynı olduğunu PowerShell'de kontrol edebilirsin:
 
 ```powershell
-Get-FileHash .\BerkayAcademicOS-1.6.1-setup.exe -Algorithm SHA256
+Get-FileHash .\BerkayAcademicOS-1.7.0-setup.exe -Algorithm SHA256
 ```
 
 Bu pakete kişisel veri veya Google tokenı eklenmez. Yayıncı Desktop OAuth istemcisinin pakete dahil edilip
@@ -47,9 +47,9 @@ eski sürüme dönüş için o sürüme uygun yedek gerekir. Güncelleme kullan�
 
 ### Windows'ta güncellemeyi deneme
 
-1. 1.6.0 kuruluysa Ayarlar → Uygulama ve güncellemeler → **Şimdi kontrol et** ile 1.6.1'i bul.
+1. 1.6.0 kuruluysa Ayarlar → Uygulama ve güncellemeler → **Şimdi kontrol et** ile 1.7.0'i bul.
 2. **Güncellemeyi indir**, ardından **Yeniden başlat ve güncelle** seç. Etkin odağı önce duraklat.
-3. Uygulama yeniden açıldığında Ayarlar'da sürümün **1.6.1** olduğunu ve eski kayıtlarının korunduğunu kontrol et.
+3. Uygulama yeniden açıldığında Ayarlar'da sürümün **1.7.0** olduğunu ve eski kayıtlarının korunduğunu kontrol et.
 4. Yapılacaklar, Bugün Ne Yaptım? ve Finans ekranlarını aç. Pencereyi kapatıp tepsiden yeniden açmayı dene.
 
 1.5.1 ve öncesinde ilk adım yerine yeni setup'ı elle çalıştır; bu sürümler uygulama içi güncelleme içermez.
@@ -66,7 +66,7 @@ Sonraki haftalar, sınavlar ve Google etkinlikleri korunur. İptal kaydını dü
 
 ## Uygulama içinden güncelleme
 
-1.5.1 ve önceki sürümler güncelleme kontrolü içermediğinden 1.6.1'i ilk kez elle kur.
+1.5.1 ve önceki sürümler güncelleme kontrolü içermediğinden 1.7.0'i ilk kez elle kur.
 Önce uygulamadan ve sistem tepsisinden tamamen çık; yeni setup'ı mevcut program klasörüne kur.
 
 1.6.0 sonrasında **Ayarlar → Uygulama ve güncellemeler** bölümünde:

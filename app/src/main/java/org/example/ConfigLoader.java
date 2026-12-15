@@ -35,6 +35,8 @@ public class ConfigLoader {
                 var modules=new java.util.ArrayList<>(config.getModules());
                 for(var core:load().getModules())if(java.util.Set.of("tasks","activity").contains(core.getId())&&modules.stream().noneMatch(m->core.getId().equals(m.getId())))modules.add(core);
                 modules.stream().filter(m->"tasks".equals(m.getId())&&java.util.Set.of("Görevler","Görev Planlaması").contains(m.getName())).forEach(m->m.setName("Yapılacaklar"));
+                modules.stream().filter(m -> "sync".equals(m.getId()) && "Google senkronizasyonu".equals(m.getName()))
+                        .forEach(m -> m.setName("Senkronizasyon"));
                 config.setModules(modules);
             }
             // Existing profiles keep their custom configuration while gaining the new core screen.

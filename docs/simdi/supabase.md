@@ -1,7 +1,7 @@
 # Academic OS Supabase başlangıcı
 
-Depo kökündeki `supabase/` klasörü ilk veritabanı altyapısını kurar. İlk mobil istemci `mobile/` klasöründedir. Masaüstü
-aktarıcısı ve telefon push bildirimi henüz uygulanmadı. Mevcut yerel kayıtlar taşınmaz.
+Depo kökündeki `supabase/` klasörü ilk veritabanı altyapısını kurar. İlk mobil istemci `mobile/` klasöründedir. [Masaüstü eşitlemesi](mobil.md#masaüstüyle-eşitleme) kullanıcı onayıyla görev, liste ve elle girilmiş faaliyetleri aktarır.
+Telefon push bildirimi henüz uygulanmadı.
 Bu dosyalarda proje URL'si, API anahtarı veya kullanıcı verisi bulunmaz.
 
 ## Panelde yapılacaklar

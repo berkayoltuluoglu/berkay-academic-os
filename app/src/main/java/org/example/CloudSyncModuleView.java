@@ -14,6 +14,7 @@ final class CloudSyncModuleView {
     private final ListView<DriveSyncService.Conflict> conflicts=new ListView<>();
     private final ListView<CalendarWriteQueue.Operation> queue=new ListView<>();
     private final CheckBox calendarAuto=new CheckBox("Takvimi 30 saniyede bir otomatik senkronize et"),driveAuto=new CheckBox("Drive'ı 30 saniyede bir otomatik senkronize et");
+    private MobileSyncPane mobile;
     private Task<Void> pending;
     private boolean authorizing,disposed;
     private final Runnable listener=()->Platform.runLater(()->{if(!disposed&&pending==null)render();});
@@ -44,12 +45,13 @@ final class CloudSyncModuleView {
         Button local=button("Yerel sürümü kullan","sync-drive-keep-local",()->resolve(true));Button remote=button("Drive sürümünü kullan","sync-drive-keep-remote",()->resolve(false));
         Label driveHint=new Label("Academic OS aracılığıyla oluşturulan dosyalar kendi Drive klasöründe iki yönlü senkronize edilir. İki tarafta değişen içerikler otomatik ezilmez; Drive kopyası ve yerel dosya korunur. Silinen dosyalar geri alınabilir kopyaya/Drive çöp kutusuna taşınır.");driveHint.setWrapText(true);
         VBox drivePane=new VBox(10,new FlowPane(8,8,connect,cancel,sync,disconnect),driveAccount,driveAuto,localFolder,new FlowPane(8,8,folder,open,web),driveStatus,driveHint,new Label("Çözüm bekleyen dosyalar"),conflicts,new FlowPane(8,8,local,remote));VBox.setVgrow(conflicts,Priority.ALWAYS);
-        TabPane tabs=new TabPane(new Tab("Google Drive",drivePane),new Tab("Takvim ve bekleyen değişiklikler",calendarPane));tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        mobile = new MobileSyncPane(cloud.mobile);
+        TabPane tabs=new TabPane(new Tab("Google Drive",drivePane),new Tab("Takvim ve bekleyen değişiklikler",calendarPane),new Tab("Mobil",mobile.build()));tabs.getSelectionModel().select(2);tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         root.getChildren().setAll(tabs,message);VBox.setVgrow(tabs,Priority.ALWAYS);cloud.addListener(listener);render();return root;
     }
     private void resolve(boolean local){var selected=conflicts.getSelectionModel().getSelectedItem();if(selected==null)return;
         if(confirm(selected.path()+": "+(local?"yerel":"Drive")+" sürümü kullanılsın mı? Mevcut kopyalar korunur."))run(()->cloud.drive().resolve(selected.path(),local),false);}
-    private void render(){calendarStatus.setText(cloud.calendarStatus());driveStatus.setText(cloud.driveStatus());
+    private void render(){mobile.render();calendarStatus.setText(cloud.calendarStatus());driveStatus.setText(cloud.driveStatus());
         driveAccount.setText(cloud.drive().isConnected()?cloud.drive().getAccountEmail():"Drive bağlı değil");
         try{driveAuto.setSelected(cloud.drive().automatic());localFolder.setText("Yerel klasör: "+cloud.drive().localDirectory());conflicts.getItems().setAll(cloud.drive().conflicts());
             if(cloud.calendar() instanceof CalendarSyncService calendar)queue.getItems().setAll(calendar.operations());}
@@ -62,7 +64,7 @@ final class CloudSyncModuleView {
         task.setOnFailed(e->{pending=null;authorizing=false;if(!disposed){busy(false);render();message.setText(task.getException().getMessage());}});
         task.setOnCancelled(e->{pending=null;authorizing=false;if(!disposed){busy(false);render();message.setText("Giriş iptal edildi.");}});Thread.ofVirtual().name("cloud-sync-action").start(task);
     }
-    private void busy(boolean value){for(var node:root.lookupAll(".button"))if(node instanceof Button button&&!"sync-drive-cancel".equals(button.getId()))button.setDisable(value);calendarAuto.setDisable(value);driveAuto.setDisable(value);}
+    private void busy(boolean value){for(var node:root.lookupAll(".button"))if(node instanceof Button button&&!button.disableProperty().isBound()&&!"sync-drive-cancel".equals(button.getId()))button.setDisable(value);calendarAuto.setDisable(value);driveAuto.setDisable(value);}
     private Button button(String label,String id,Runnable action){Button result=new Button(label);result.setId(id);result.setOnAction(e->{try{action.run();}catch(Exception error){message.setText(error.getMessage());}});return result;}
     private boolean confirm(String text){var dialog=new Alert(Alert.AlertType.CONFIRMATION,text,ButtonType.YES,ButtonType.NO);dialog.initOwner(root.getScene().getWindow());return dialog.showAndWait().orElse(ButtonType.NO)==ButtonType.YES;}
     void dispose(){if(pending!=null&&!authorizing)throw new IllegalStateException("Dosya senkronizasyonunun tamamlanmasını bekle.");disposed=true;cloud.removeListener(listener);
