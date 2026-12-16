@@ -115,3 +115,20 @@ test('unavailable finance table keeps expenses queued without blocking task sync
   assert.equal(s.pending.length,0);
   assert.equal(s.records['expense:market'].payload.cents,123);
 });
+
+test('old finance schema still syncs expenses until debt migration is available',async () => {
+  const s = emptyState();
+  s.financeReady = true;
+  enqueue(s,'card_debt','world-2026-12',{debt:0},false,'debt');
+  enqueue(s,'expense','x',{cents:50},false,'purchase');
+  const api = {pull:async()=>[],pullFinance:async()=>[],pullCards:async()=>{throw {code:'PGRST205'};},
+    apply:async op=>({...row(op.p_entity_id,1,1),entity_kind:op.p_entity_kind,payload:op.p_payload})};
+  await syncPass(s,api,async()=>{});
+  assert.equal(s.cardsReady,false);
+  assert.deepEqual(s.pending.map(op=>op.p_operation_id),['debt']);
+  api.pullCards = async()=>[];
+  await syncPass(s,api,async()=>{});
+  await syncPass(s,api,async()=>{});
+  assert.equal(s.pending.length,0);
+  assert.equal(s.records['card_debt:world-2026-12'].payload.debt,0);
+});

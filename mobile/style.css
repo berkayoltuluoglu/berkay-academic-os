@@ -212,8 +212,8 @@ dialog::backdrop { background: #142e2759; backdrop-filter: blur(4px) }
 .money-row { display:flex; align-items:center; justify-content:space-between; gap:8px }
 .money-row > button:not(.text-button) { flex:1; min-width:0 }
 .finance-summary { background:var(--pine); color:white; display:grid; gap:12px }
-.finance-summary input { padding:7px; max-width:56%; color:var(--pine); border-radius:10px }
-#finance-total { font-size:clamp(22px,7vw,34px); overflow-wrap:anywhere }
+
+#finance-total, #debt-total { display:block; font-size:clamp(22px,7vw,34px); overflow-wrap:anywhere }
 #expenses .text-button { overflow-wrap:anywhere; text-align:left; min-width:0; white-space:normal }
 #expenses strong { flex-shrink:0 }
 #finance-form .primary { width:100% }
@@ -227,3 +227,23 @@ dialog::backdrop { background: #142e2759; backdrop-filter: blur(4px) }
 #sms-pending:empty { display:none }
 #sms-inbox h2 { font-size:16px }
 #sms-pending article { border-top:1px solid var(--line); padding-top:10px; overflow-wrap:anywhere }
+
+.period-picker { background:#e8eee8; border-radius:16px; padding:0 4px }
+.period-picker button { width:46px; font-size:26px; color:var(--pine) }
+.period-picker input { text-align:center; font-weight:680; padding:6px; background:transparent; border:0 }
+.credit-overview { padding-bottom:6px }
+#debt-total { margin:6px 0 12px; font-variant-numeric:tabular-nums }
+.card-line { display:grid; grid-template-columns:40px 1fr minmax(0,auto) 9px; align-items:center; gap:10px;
+  width:100%; padding:13px 0; text-align:left; font-weight:660; border-top:1px solid var(--line); font-size:14px }
+.card-line small { display:block; font-weight:450; color:var(--muted); margin-top:3px }
+.card-line strong { text-align:right; overflow-wrap:anywhere; color:var(--pine) }
+.card-line span:last-child { color:var(--muted); font-size:19px }
+.card-art { width:40px; height:27px; border-radius:5px; background:linear-gradient(125deg,#562384,#a371cb); position:relative; overflow:hidden }
+.card-art.combo { background:linear-gradient(125deg,#b02832,#ef6960) }
+.card-art::before { content:''; position:absolute; width:9px; height:7px; left:5px; top:8px; background:#ffe4ac; border-radius:2px }
+.card-art::after { content:''; position:absolute; width:26px; height:26px; right:-9px; bottom:-9px; border:4px solid #ffffff40; border-radius:50% }
+.finance-summary { background:linear-gradient(115deg,#174f42,#266e60) }
+.finance-summary .secondary { background:#ffffffeb; min-height:42px }
+#other-items { display:grid; gap:10px; margin-top:10px }
+#finance-filter { max-width:55%; overflow-wrap:anywhere }
+#other-expenses summary { padding:12px 0; font-weight:600 }

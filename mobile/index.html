@@ -8,10 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://lhpcoabktuytafrmxjux.supabase.co wss://lhpcoabktuytafrmxjux.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="icon" href="./assets/logo-32.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=7">
   <title>Academic OS</title>
   <script src="./vendor/supabase.js" defer></script>
-  <script type="module" src="./app.mjs?v=6"></script>
+  <script type="module" src="./app.mjs?v=7"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="definitions" aria-hidden="true">
@@ -177,27 +177,44 @@
           <div id="activity-items" class="activity-list"></div>
         </section>
         <section id="finance-section" aria-labelledby="page-title" hidden>
+          <div class="money-row period-picker">
+            <button id="month-prev" aria-label="Önceki ay">‹</button>
+            <input type="month" aria-label="Ekstre dönemi" id="finance-month" min="0001-01" max="9999-12" required>
+            <button id="month-next" aria-label="Sonraki ay">›</button>
+          </div>
+          <div class="profile-card credit-overview">
+            <div class="money-row"><h2>Dönem borcu</h2><span class="small muted" id="debt-count"></span></div>
+            <strong id="debt-total"></strong>
+            <button class="card-line" id="world-edit">
+              <span class="card-art world" aria-hidden="true"></span>
+              <span>Worldcard<small>Yapı Kredi</small></span>
+              <strong id="world-debt"></strong><span aria-hidden="true">›</span>
+            </button>
+            <button class="card-line" id="combo-edit">
+              <span class="card-art combo" aria-hidden="true"></span>
+              <span>Bankkart Combo<small>Ziraat Bankası</small></span>
+              <strong id="combo-debt"></strong><span aria-hidden="true">›</span>
+            </button>
+          </div>
           <div class="profile-card finance-summary">
-            <div class="money-row"><label for="finance-month">Aylık harcama</label><input type="month" id="finance-month"></div>
-            <strong id="finance-total"></strong>
-            <p id="finance-status" class="small"></p>
-            <button id="finance-filter" class="secondary" hidden></button>
+            <div class="money-row"><h2>Yapı Kredi TLcard</h2><span class="small">Banka kartı</span></div>
+            <div><span class="small" id="expense-count"></span><strong id="finance-total"></strong></div>
+            <div class="money-row"><button id="expense-new" class="secondary">+ Harcama</button>
+              <button id="sms-open" class="secondary">SMS yapıştır</button></div>
           </div>
-          <div class="money-row"><button id="expense-new" class="primary">+ Harcama</button>
-            <button id="sms-open" class="secondary">SMS yapıştır</button></div>
-          <div class="profile-card">
-            <div class="money-row"><h2>Ziraat Bankası</h2><button class="text-button" id="bank-edit">Düzenle</button></div>
-            <dl class="profile-totals"><div><dt>Hesap bakiyesi</dt><dd id="bank-balance"></dd></div>
-              <div><dt>Kart borcu</dt><dd id="bank-debt"></dd></div></dl>
-          </div>
+          <p id="finance-status" class="small muted"></p>
+          <div id="sms-pending" class="profile-card"></div>
+          <div class="money-row"><h2>TLcard hareketleri</h2><button id="finance-filter" class="text-button" hidden></button></div>
+          <div id="expenses"></div>
+          <details id="other-expenses" hidden><summary>Diğer harcamalar</summary><div id="other-items"></div></details>
           <div class="profile-card" id="sms-inbox" hidden>
             <h2>Yapı Kredi · SMS takibi</h2>
             <p class="small muted" id="sms-state"></p>
             <button class="secondary" id="sms-toggle"></button>
-            <div id="sms-pending"></div>
+
           </div>
           <button class="secondary" id="legacy-import" hidden>Eski APK kayıtlarını aktar</button>
-          <h2>Hareketler</h2><div id="expenses"></div>
+
         </section>
         <section id="profile-section" aria-labelledby="page-title" hidden>
           <div class="profile-card">

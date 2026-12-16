@@ -2,7 +2,7 @@ import { financeUI, describeRecord } from './finance.mjs';
 import { config } from './config.js';
 import { createBackend } from './api.mjs';
 import { copy, emptyState, enqueue, keyOf, mergeRows, minutesLabel, parseActivity, resolveConflict,
-  syncPass, today, uuid, validDate, visibleRows } from './core.mjs';
+  readyToSend, syncPass, today, uuid, validDate, visibleRows } from './core.mjs';
 import { accountLock, clearAccount, loadAccount, saveAccount } from './storage.mjs';
 
 const $ = id => document.getElementById(id);
@@ -110,6 +110,7 @@ async function synchronize() {
           if (saved) { saved.status = op.status; saved.error = op.error; }
         }
         mergeRows(disk, Object.values(current.records));
+        disk.cardsReady = current.cardsReady;
         disk.financeReady = current.financeReady;
         disk.financeCursor = Math.max(disk.financeCursor || 0, current.financeCursor || 0);
         disk.cursor = Math.max(disk.cursor, current.cursor); disk.syncedAt = current.syncedAt || disk.syncedAt;
@@ -122,7 +123,7 @@ async function synchronize() {
       ? 'Oturum süresi doldu.' : 'Eşitlenemedi.'; }
     finally { if (generation === token) {
       syncing = false; render();
-      const sendable = state.pending.some(op => op.status === 'queued' && (state.financeReady || !['expense','bank'].includes(op.p_entity_kind)) && !state.pending.some(other =>
+      const sendable = state.pending.some(op => op.status === 'queued' && readyToSend(state,op) && !state.pending.some(other =>
         `${other.p_entity_kind}:${other.p_entity_id}` === `${op.p_entity_kind}:${op.p_entity_id}` && other.status !== 'queued'));
       if (sendable && !lastError) setTimeout(() => { if (generation === token) void synchronize(); }, 250);
     } }
@@ -150,10 +151,10 @@ function renderConflicts() {
     const card = node('div', 'conflict-card');
     card.append(node('strong', '', op.status === 'conflict' ? 'Bu kayıt iki cihazda değişmiş.' : 'Bir kayıt gönderilemedi.'));
     const last = state.pending.filter(p => `${p.p_entity_kind}:${p.p_entity_id}` === key).at(-1);
-    card.append(node('p', '', `Cihazdaki: ${last.p_is_deleted ? 'Silinmiş' : describeRecord(last.p_payload)}`));
+    card.append(node('p', '', `Cihazdaki: ${last.p_is_deleted ? 'Silinmiş' : describeRecord(last.p_payload, last.p_entity_id)}`));
     if (op.status === 'conflict') {
       const remote = state.records[key];
-      card.append(node('p', 'small', `Sunucudaki: ${!remote || remote.is_deleted ? 'Silinmiş' : describeRecord(remote.payload)}`));
+      card.append(node('p', 'small', `Sunucudaki: ${!remote || remote.is_deleted ? 'Silinmiş' : describeRecord(remote.payload, remote.entity_id)}`));
       for (const [choice, text] of [['remote', 'Sunucudakini kullan'], ['local', 'Cihazdakini kaydet']]) {
         const control = button(text, '', () => stored(fresh => resolveConflict(fresh, key, choice)).then(synchronize));
         control.disabled = syncing; card.append(control);

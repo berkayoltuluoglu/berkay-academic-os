@@ -38,6 +38,26 @@ test('Academic OS Supabase migration and access rules', { timeout: 60000 }, asyn
     const migration = await readFile(new URL('../migrations/20261212090000_initial_sync.sql', import.meta.url), 'utf8');
     await db.exec(migration);
     await db.exec(await readFile(new URL('../migrations/20261216130000_mobile_finance.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../migrations/20261216160000_card_debts.sql', import.meta.url), 'utf8'));
+    await t.test('monthly debts isolate cards, months and users and allow explicit zero', async () => {
+      const save = (id, payload, version=0) => db.query(
+        "select public.aos_apply_card_debt('card_debt',$1,$2::jsonb,$3,$4,false) as r",
+        [id,JSON.stringify(payload),version,randomUUID()]).then(r=>r.rows[0].r);
+      await asRole('authenticated',userA,async () => {
+        await save('world-2026-12',{debt:12500});
+        await save('combo-2026-12',{debt:0});
+        await save('world-2027-01',{debt:670});
+        await rejectsCode(()=>save('world-2026-12',{debt:0}),'40001');
+        await rejectsCode(()=>save('combo-2026-13',{debt:100}),'22023');
+        await rejectsCode(()=>save('combo-2026-11',{debt:100,balance:5}),'22023');
+        await rejectsCode(()=>save('combo-2026-11',{debt:-1}),'22023');
+        assert.equal((await save('world-2026-12',{debt:22},1)).row_version,2);
+        assert.equal((await db.query('select * from public.aos_finance_feed')).rows.length,3);
+      });
+      await asRole('authenticated',userB,async () =>
+        assert.equal((await db.query('select * from public.aos_finance_feed')).rows.length,0));
+      await asRole('anon','',()=>rejectsCode(()=>db.query('select * from public.aos_finance_feed'),'42501'));
+    });
     await t.test('finance is private, versioned, idempotent and excludes raw messages', async () => {
       const id = randomUUID();
       const expense = { title: 'Market', bank: 'Diğer', date: '2026-12-16', time: '14:00', cents: 2295 };

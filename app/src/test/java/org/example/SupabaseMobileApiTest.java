@@ -98,7 +98,7 @@ class SupabaseMobileApiTest {
                     String path = request.uri().getPath();
                     if (path.endsWith("/token")) return session("fake-access");
                     if (path.endsWith("/logout")) return new Response(204,JSON.nullNode());
-                    if (path.endsWith("/aos_finance")) return new Response(404, JSON.createObjectNode());
+                    if (path.endsWith("/aos_finance_feed") || path.endsWith("/aos_finance")) return new Response(404, JSON.createObjectNode());
                     if (path.endsWith("/aos_records")) return new Response(200,JSON.createArrayNode());
                     if (requests.stream().filter(r -> r.uri().getPath().endsWith("/aos_apply_change")).count() == 1) throw new java.net.ConnectException();
                     var op = body(request);

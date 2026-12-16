@@ -59,12 +59,14 @@ public final class FinanceModuleView {
         reload.setOnAction(event -> {
             try {
                 var data = MobileSync.phoneFinance(profile);
-                var bank = data.get("bank:ziraat");
+
                 var expenses = data.entrySet().stream().filter(e -> e.getKey().startsWith("expense:"))
                     .map(Map.Entry::getValue).sorted(java.util.Comparator.comparing(
                         (com.fasterxml.jackson.databind.JsonNode p) -> p.path("date").asText() + p.path("time").asText()).reversed()).toList();
                 var months = new java.util.TreeSet<String>(java.util.Comparator.reverseOrder());
                 months.add(java.time.YearMonth.now(java.time.ZoneId.of("Europe/Istanbul")).toString());
+                data.keySet().stream().filter(k -> k.startsWith("card_debt:"))
+                    .forEach(k -> months.add(k.substring(k.length()-7)));
                 expenses.forEach(p -> months.add(p.path("date").asText().substring(0, 7)));
                 var selected = month.getValue();
                 month.setOnAction(null);
@@ -76,13 +78,17 @@ public final class FinanceModuleView {
                     for (var item : expenses) {
                         if (!item.get("date").asText().startsWith(month.getValue())) continue;
                         long cents = item.get("cents").asLong();
-                        total += cents;
+                        boolean tlcard = item.get("bank").asText().equals("Yapı Kredi");
+                        if (tlcard) total += cents;
                         list.getItems().add(item.get("date").asText() + " " + item.get("time").asText() + "    "
-                            + item.get("title").asText() + "   ·   " + item.get("bank").asText() + "    " + tl.apply(cents));
+                            + item.get("title").asText() + "   ·   " + (tlcard ? "Yapı Kredi TLcard" : "Diğer") + "    " + tl.apply(cents));
                     }
-                    summary.setText("Aylık harcama  " + tl.apply(total) + "     Ziraat bakiyesi  "
-                        + (bank != null && bank.has("balance") ? tl.apply(bank.get("balance").asLong()) : "—")
-                        + "     Kart borcu  " + (bank != null && bank.has("debt") ? tl.apply(bank.get("debt").asLong()) : "—"));
+                    var world = data.get("card_debt:world-" + month.getValue());
+                    var combo = data.get("card_debt:combo-" + month.getValue());
+                    summary.setWrapText(true);
+                    summary.setText("Worldcard  " + (world == null ? "Girilmedi" : tl.apply(world.get("debt").asLong()))
+                        + "     Bankkart Combo  " + (combo == null ? "Girilmedi" : tl.apply(combo.get("debt").asLong()))
+                        + "\nTLcard harcamaları  " + tl.apply(total));
                 });
                 month.setValue(selected != null && months.contains(selected) ? selected : months.first());
                 month.getOnAction().handle(null);

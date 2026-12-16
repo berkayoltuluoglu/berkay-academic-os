@@ -33,7 +33,7 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
     if (url.pathname.endsWith('/auth/v1/logout')) return route.fulfill({ status: 204, headers });
     if (url.pathname.includes('/rest/v1/') && request.headers()['authorization'] !== `Bearer ${jwt}`)
       return reply({ code: 'PGRST301', message: 'Expected signed-in user token' }, 401);
-    if (url.pathname.endsWith('/rpc/aos_apply_change') || url.pathname.endsWith('/rpc/aos_apply_finance')) {
+    if (url.pathname.endsWith('/rpc/aos_apply_card_debt') || url.pathname.endsWith('/rpc/aos_apply_change') || url.pathname.endsWith('/rpc/aos_apply_finance')) {
       rpcCalls++; const op = request.postDataJSON(), key = `${op.p_entity_kind}:${op.p_entity_id}`;
       if (op.p_payload?.title === 'Yavaş bağlantıdaki iş' && !op.p_is_deleted) {
         await new Promise(resolve => { releaseHeld = resolve; notifyHeld(); });
@@ -46,8 +46,8 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
         change_seq: ++seq, updated_at: new Date().toISOString(), is_deleted: op.p_is_deleted };
       rows.set(key, result); receipts.set(op.p_operation_id, result); return reply(result);
     }
-    if (url.pathname.endsWith('/aos_records') || url.pathname.endsWith('/aos_finance')) {
-      let selected = [...rows.values()].filter(row => ['expense','bank'].includes(row.entity_kind) === url.pathname.endsWith('/aos_finance'));
+    if (/\/aos_(records|finance|finance_feed|card_debts)$/.test(url.pathname)) {
+      let selected = [...rows.values()].filter(row => ['expense','bank','card_debt'].includes(row.entity_kind) !== url.pathname.endsWith('/aos_records'));
       for (const column of ['entity_kind', 'entity_id']) if (url.searchParams.has(column)) selected = selected.filter(row => row[column] === url.searchParams.get(column).slice(3));
       if (url.searchParams.has('change_seq')) selected = selected.filter(row => row.change_seq > Number(url.searchParams.get('change_seq').slice(3)));
       return reply(selected.sort((a, b) => a.change_seq - b.change_seq).slice(0, Number(url.searchParams.get('limit') || 200)));
@@ -217,16 +217,34 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
       await page.getByLabel('Tutar (TL)').fill('1.234,50');
       await page.locator('#finance-save').click();
       await page.locator('#expenses').getByText('Market').waitFor();
-      await page.locator('#bank-edit').click();
-      await page.getByLabel('Kart borcu (TL)').fill('0');
-      await page.getByLabel('Hesap bakiyesi (TL)').fill('-15,20');
-      await page.locator('#finance-save').click();
-      await page.locator('#bank-balance').filter({hasText:'15,20'}).waitFor({timeout:4000});
+      const period = await page.locator('#finance-month').inputValue();
+      const debt = async (card,amount) => {
+        await page.locator('#'+card+'-edit').click();
+        await page.getByLabel('Dönem borcu (TL)').fill(amount);
+        await page.locator('#finance-save').click();
+        await page.locator('#finance-dialog').waitFor({state:'hidden',timeout:3000});
+      };
+      await debt('world','3.550,75');
+      await debt('combo','0');
+      assert.match(await page.locator('#combo-debt').innerText(),/0,00/);
+      await debt('combo','880,25');
+      assert.match(await page.locator('#debt-total').innerText(),/4[.]431,00/);
+      await page.locator('#month-prev').click();
+      assert.equal(await page.locator('#debt-total').innerText(),'—');
+      await debt('world','120');
+      await page.locator('#world-edit').click();
+      page.once('dialog', d => d.accept());
+      await page.getByText('Bu dönemin borcunu sil').click();
+      await page.locator('#finance-dialog').waitFor({state:'hidden'});
+      assert.equal(await page.locator('#debt-total').innerText(),'—');
+      await page.locator('#month-next').click();
+      assert.equal(await page.locator('#finance-month').inputValue(),period);
       await page.waitForFunction(() => document.getElementById('sync-status').textContent === 'Tüm değişiklikler eşitlendi');
-      assert.equal(rows.get('bank:ziraat').payload.balance,-1520);
+      assert.equal(rows.get('card_debt:combo-'+period).payload.debt,88025);
       await page.reload();
       await page.locator('[data-tab=finance]').click();
       await page.getByText('Market',{exact:true}).waitFor();
+      assert.match(await page.locator('#debt-total').innerText(),/4[.]431,00/);
       assert.match(await page.locator('#finance-total').innerText(),/1[.]234,50/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.screenshot({path:screenshots+'/finance.png'});
@@ -266,7 +284,7 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
       page.once('dialog', dialog => dialog.accept());
       await page.locator('#legacy-import').click();
       await page.locator('#legacy-import').waitFor({state:'hidden'});
-      assert.match(await page.locator('#bank-balance').innerText(),/15,20/);
+      assert.equal(await page.locator('#bank-balance').count(),0);
       await page.locator('[data-tab=profile]').click();
       await page.locator('#version-button').click();
       assert.equal(await page.evaluate(()=>window.checked),true);

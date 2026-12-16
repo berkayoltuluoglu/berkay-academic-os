@@ -6,6 +6,16 @@ ve uygulamayı çalıştırmak için Node/npm kurulumu gerektirmez. Statik dosya
 
 ## Finans ve Android
 
+0.5.0 ile Finans ekranında ayı seçip Worldcard veya Bankkart Combo satırına dokunarak
+dönem borcunu gir, düzenle veya sil. Dönem bir takvim ayıdır. 0 TL girilebilir.
+Girilmemiş borç toplamda sayılmaz. Dönemsiz Ziraat borcu, kaydı bulunmayan bir ayda
+Bankkart Combo formundan kopyalanabilir. Ziraat bakiyesi artık gösterilmez.
+
+Yapı Kredi harcamaları TLcard altında sayılır. Diğer kayıtlar ayrı listelenir.
+Kart borçları ve TLcard harcamaları birbirine eklenmez. Masaüstünde Finans → Mobil finans
+aynı dönemin kayıtlarını gösterir. [Kart geçişini](supabase.md) bir kez uygula.
+
+
 0.4.0 APK’sında Finans → Yapı Kredi → SMS takibini aç ile yeni SMS izni istenir.
 İzin verilirse tanınan TLCard işlemleri cihazda onay bekler. Onaylanan harcamalar
 normal finans kuyruğuna girer. Ret işlemi bekleyen satırı kaldırır. Çıkış takibi kapatır.

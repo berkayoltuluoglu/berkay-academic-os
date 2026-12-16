@@ -9,7 +9,7 @@ paketin durumu birbirinden ayrılır.
 | Geliştirme | Windows ve Linux çalışma kopyaları; Gradle 9.7.0, başlatıcı JDK 21/25, derleme hedefi Java 21 | [Geliştirme](gelistirme.md) |
 | Mobil | İlk PWA yayında. Yenilenen giriş, görev, günlük ve profil ekranları yerelde doğrulandı. | [Mobil kullanım ve yayın](mobil.md) |
 | Bulut | Supabase kullanıcı girişi, kullanıcıya özel kayıtlar, sürümlü RPC yazımları | [Supabase](supabase.md) |
-| Android APK | [0.4.0 deneme APK’sı](../gecmis/android-0.4.0.md) yerelde derlendi. Alt çubuk güncellendi. İsteğe bağlı SMS alımı cihaz kabulü bekliyor. Tek mobil arayüzde Finans alt menüde, sürüm kontrolü Profil içinde. 0.1.1 finans ekranı kullanıcı tarafından görüldü. GitHub güncellemesi cihazda denenmedi. | [APK planı](../gelecek/android-apk.md) |
+| Android APK | [0.5.0 deneme APK’sı](../gecmis/android-0.5.0.md) yerelde derlendi. Worldcard ve Bankkart Combo dönem borçları ile TLcard harcamaları ayrı gösteriliyor. İsteğe bağlı SMS alımı cihaz kabulü bekliyor. Tek mobil arayüzde Finans alt menüde, sürüm kontrolü Profil içinde. 0.1.1 finans ekranı kullanıcı tarafından görüldü. GitHub güncellemesi cihazda denenmedi. | [APK planı](../gelecek/android-apk.md) |
 | Masaüstü–telefon eşitleme | Görev, liste ve elle girilmiş faaliyetler kaynak sürümde iki yönlü eşitlenir. Mobil finans için Supabase kurulumu ve cihaz kabulü bekleniyor. Masaüstünde Finans → Mobil finans salt okunur. | [Mobil](mobil.md#masaüstüyle-eşitleme) |
 | Telefon bildirimleri | Henüz uygulanmadı | [Açık işler](../gelecek/is-takibi.md) |
 

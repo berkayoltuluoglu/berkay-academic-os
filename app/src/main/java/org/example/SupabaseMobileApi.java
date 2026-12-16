@@ -112,6 +112,8 @@ final class SupabaseMobileApi implements Api {
         }
         if ("40001".equals(response.body.path("code").asText())) throw new VersionConflict();
         if ("22023".equals(response.body.path("code").asText())) throw new Rejected();
+        if (response.status == 404 && path.startsWith("/rest/v1/aos_finance_feed?"))
+            return call(path.replace("aos_finance_feed?", "aos_finance?"), null);
         if (response.status == 404 && path.startsWith("/rest/v1/aos_finance?"))
             return JSON.createArrayNode();
         check(response.status / 100 == 2, "Eşitleme başarısız (HTTP " + response.status + ").");
@@ -127,13 +129,14 @@ final class SupabaseMobileApi implements Api {
     }
 
     @Override public List<Row> finance(long cursor) throws Exception {
-        var data = call("/rest/v1/aos_finance?select=*&change_seq=gt." + cursor + "&order=change_seq.asc&limit=200", null);
+        var data = call("/rest/v1/aos_finance_feed?select=*&change_seq=gt." + cursor + "&order=change_seq.asc&limit=200", null);
         check(data.isArray(), "Finans yanıtı geçersiz.");
         List<Row> rows = new ArrayList<>();
         for (var item : data) {
             String kind = item.path("entity_kind").asText(), id = item.path("entity_id").asText();
             check(account.equals(item.path("user_id").asText()) && JournalStore.id(id)
-                && (kind.equals("expense") || (kind.equals("bank") && id.equals("ziraat")))
+                && (kind.equals("expense") || (kind.equals("bank") && id.equals("ziraat"))
+                    || (kind.equals("card_debt") && id.matches("(world|combo)-[0-9]{4}-(0[1-9]|1[0-2])")))
                 && item.path("is_deleted").isBoolean() && item.path("payload").isObject()
                 && item.path("row_version").asLong() > 0, "Finans kaydı geçersiz.");
             rows.add(new Row(kind + ":" + id, item.path("row_version").asLong(), item.path("change_seq").asLong(),

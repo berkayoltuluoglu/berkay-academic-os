@@ -4,6 +4,14 @@ Depo kökündeki `supabase/` klasörü ilk veritabanı altyapısını kurar. İl
 Telefon push bildirimi henüz uygulanmadı.
 Bu dosyalarda proje URL'si, API anahtarı veya kullanıcı verisi bulunmaz.
 
+## Kart dönemleri
+
+Mobil finans kurulumu tamamlanmış projede
+[kart borçları SQL dosyasını](../../supabase/migrations/20261216160000_card_debts.sql)
+SQL Editor üzerinden bir kez çalıştır. Yeni tabloda kullanıcı, kart ve ay başına
+tek tutar bulunur. Eski sürümler mevcut tabloyu kullanır. 0.5.0 yeni görünüm yoksa
+kart borçlarını telefonda kuyrukta tutar ve harcama eşitlemesine devam eder.
+
 ## Mobil finans kurulumu
 
 İlk şemanın kurulu olduğu projede SQL Editor üzerinden

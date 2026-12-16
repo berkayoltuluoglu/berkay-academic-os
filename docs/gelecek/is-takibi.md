@@ -9,10 +9,11 @@ bir özelliğin hâlâ eksik veya bugün yeniden doğrulanmış olduğu anlamın
 
 | ID | Durum | Kapsam ve kabul |
 | --- | --- | --- |
+| AOS-024 | [0.5.0 yerelde hazır](../gecmis/android-0.5.0.md) | Worldcard ve Bankkart Combo dönem borçları, TLcard harcamaları. Canlı SQL geçişi ile telefon ve masaüstü kabulü bekleniyor. |
 | AOS-023 | Kaynak hazır | Supabase finans geçişi ve masaüstü Mobil finans sekmesinde gerçek hesap kabulü bekliyor. |
 | AOS-022 | Sıradaki finans işi | Kullanıcının paylaşacağı ekstreleri incele, kayıtlarla karşılaştır ve tekrarsız aktarım için önizleme hazırla. |
 | AOS-019 | [0.3.0 yerel APK](../gecmis/android-0.3.0.md), finans tablosu kurulumu ve birleşik arayüz cihaz kabulü açık | Görev, liste, faaliyet ve Profil ekranları için [Pages yayını](../simdi/mobil.md) ve gerçek telefonda kurulum kabulü bekliyor. Ders, ödev ve sınav kapsamı açık. [GitHub güncelleyicisi](android-apk.md) için gerçek yükseltme bekleniyor. |
-| AOS-021 | [0.4.0 kaynakta hazır](../gecmis/android-0.4.0.md) | Play Protect ilk kurulumu engelledi. Yeni pakette kurulum, izin, gerçek SMS alımı, onay ve ret cihazda denenecek. Ziraat yalnızca hesap bakiyesi ve borç takibi için kullanılacak. |
+| AOS-021 | [0.4.0 kaynakta hazır](../gecmis/android-0.4.0.md) | Play Protect ilk kurulumu engelledi. Yeni pakette kurulum, izin, gerçek SMS alımı, onay ve ret cihazda denenecek. Ziraat için yalnızca Bankkart Combo dönem borcu izlenir. |
 | AOS-020 | Yapılacak | Kullanıcının seçtiği günlük hatırlatma ve görev uyarıları. Saat, sıklık ve sessiz saatler henüz seçilmedi. Önce telefonda yerel zamanlama; cihazlar arası değişiklikler için gerekirse sunucu bildirimi ayrıca tasarlanacak. Gerçek cihazda kapalı arayüz, yeniden başlatma, izin ve iptal/erteleme akışları denenmeli. |
 | AOS-014 | Kaynakta hazır, cihaz kabulü bekliyor | [Masaüstü ve PWA](../simdi/mobil.md#masaüstüyle-eşitleme) görev, liste ve elle girilmiş faaliyetleri eşitliyor. Gerçek cihazlarda iki yönlü değişiklik, çevrimdışı kullanım ve çakışma seçimi kontrol edilecek. Ders/ödev/sınav/haftalık plan ve odak günlüğü ayrı kapsam. |
 

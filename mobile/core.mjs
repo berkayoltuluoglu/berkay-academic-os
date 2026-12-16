@@ -45,7 +45,7 @@ export function uuid() {
 }
 export function mergeRows(state, rows) {
   for (const row of rows) {
-    if (!['task', 'task_list', 'activity', 'expense', 'bank'].includes(row.entity_kind) || !row.entity_id
+    if (!['task', 'task_list', 'activity', 'expense', 'bank', 'card_debt'].includes(row.entity_kind) || !row.entity_id
         || !Number.isSafeInteger(row.row_version) || row.row_version < 1
         || !Number.isSafeInteger(row.change_seq) || row.change_seq < 1)
       throw new Error('Sunucudan geçersiz bir kayıt geldi. Eşitleme durduruldu.');
@@ -87,13 +87,18 @@ export function minutesLabel(minutes) {
   return minutes >= 60 ? `${Math.floor(minutes / 60)} sa${minutes % 60 ? ` ${minutes % 60} dk` : ''}` : `${minutes} dk`;
 }
 
+export function readyToSend(state, op) {
+  if (op.p_entity_kind === 'card_debt') return !!state.cardsReady;
+  return !['expense','bank'].includes(op.p_entity_kind) || state.financeReady;
+}
+
 // A pass holds the per-account browser lock. The store is reloaded under that
 // lock so another tab cannot overwrite a queued change or its cursor.
 export async function syncPass(state, api, persist) {
   let transportError = null;
   for (const op of [...state.pending]) {
     if (op.status !== 'queued') continue;
-    if (['expense','bank'].includes(op.p_entity_kind) && !state.financeReady) continue;
+    if (!readyToSend(state,op)) continue;
     const key = `${op.p_entity_kind}:${op.p_entity_id}`;
     if (state.pending.some(other => other !== op && `${other.p_entity_kind}:${other.p_entity_id}` === key
         && other.status !== 'queued')) continue;
@@ -134,8 +139,18 @@ export async function syncPass(state, api, persist) {
     }
     if (api.pullFinance) {
       try {
+        let feed = api.pullCards || api.pullFinance;
         for (let page = 0; page < 100; page++) {
-          const rows = await api.pullFinance(state.financeCursor || 0);
+          let rows;
+          try {
+            rows = await feed(state.financeCursor || 0);
+            state.cardsReady = feed === api.pullCards;
+          } catch (error) {
+            if (feed !== api.pullCards || !['PGRST205','42P01'].includes(error.code)) throw error;
+            state.cardsReady = false;
+            feed = api.pullFinance;
+            rows = await feed(state.financeCursor || 0);
+          }
           state.financeReady = true;
           if (!rows.length) break;
           mergeRows(state, rows);
