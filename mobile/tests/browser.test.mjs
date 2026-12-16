@@ -233,12 +233,36 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
     });
     await t.test('Android update control belongs to Profile and old phone records require confirmation', async () => {
       await page.addInitScript(() => {
+        let owner, enabled = false;
+        const waiting = [{id:'sms-'+'a'.repeat(64),title:'Test mağaza',bank:'Yapı Kredi',date:'2026-12-01',time:'12:01',cents:1200}];
+        window.AcademicSms = {
+          session:id => { owner = id; }, enabled:()=>enabled,
+          toggle:()=>{ enabled = !enabled; window.dispatchEvent(new Event('smschange')); },
+          pending:()=> JSON.stringify(owner && enabled ? waiting : []),
+          dismiss:id=>{ if (waiting[0]?.id === id) waiting.pop(); }
+        };
         window.AcademicAndroid = { version:()=> '0.3.0-preview', checkUpdates:()=>window.checked = true,
           hasLegacy:()=>true, legacy:()=>JSON.stringify({bank:{balance:999},expenses:[]}) };
       });
       await page.reload();
       await page.locator('[data-tab=finance]').click();
       assert.equal(await page.locator('#version-button').isVisible(),false);
+      for (const height of [844,420]) {
+        await page.setViewportSize({width:390,height});
+        const bounds = await page.locator('#bottom-nav').boundingBox();
+        assert.equal(bounds.y + bounds.height, height);
+        assert.ok(bounds.height <= 64);
+      }
+      await page.setViewportSize({width:390,height:844});
+      await page.locator('#sms-toggle').click();
+      await page.getByText('İncele ve onayla').waitFor();
+      assert.ok(![...rows.values()].some(row => row.payload.title === 'Test mağaza'));
+      await page.getByText('İncele ve onayla').click();
+      await page.locator('#finance-save').click();
+      await page.locator('#sms-pending article').waitFor({state:'detached'});
+      await page.waitForFunction(() => document.getElementById('sync-status').textContent === 'Tüm değişiklikler eşitlendi');
+      assert.equal([...rows.values()].filter(row => row.payload.title === 'Test mağaza').length,1);
+      await page.locator('#sms-toggle').click();
       page.once('dialog', dialog => dialog.accept());
       await page.locator('#legacy-import').click();
       await page.locator('#legacy-import').waitFor({state:'hidden'});

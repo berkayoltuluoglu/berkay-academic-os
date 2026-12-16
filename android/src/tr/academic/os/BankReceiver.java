@@ -5,8 +5,7 @@ import android.content.*;
 import android.content.pm.PackageManager;
 import android.provider.Telephony.Sms.Intents;
 import android.telephony.SmsMessage;
-import android.util.Base64;
-import java.security.*;
+
 
 public final class BankReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
@@ -16,26 +15,25 @@ public final class BankReceiver extends BroadcastReceiver {
         SmsMessage[] parts = Intents.getMessagesFromIntent(intent);
         if (parts == null || parts.length == 0 || parts[0] == null) return;
         SharedPreferences prefs = context.getSharedPreferences("banks", 0);
+        String owner = prefs.getString("smsOwner", "");
+        if (owner.isEmpty()) return;
         for (Purchase.Rule rule : Purchase.RULES) {
             String sender = rule.sender;
-            if (!prefs.getBoolean("bank" + rule.bank, false) || sender.isEmpty() ||
+            if (sender.isEmpty() ||
                 !sender.equals(parts[0].getOriginatingAddress())) continue;
-            MessageDigest digest;
-            try { digest = MessageDigest.getInstance("SHA-256"); }
-            catch (NoSuchAlgorithmException impossible) { throw new AssertionError(impossible); }
             StringBuilder body = new StringBuilder();
             for (SmsMessage part : parts) {
                 if (part == null || !sender.equals(part.getOriginatingAddress()) ||
-                    part.getMessageBody() == null || part.getPdu() == null) return;
+                    part.getMessageBody() == null) return;
                 body.append(part.getMessageBody());
-                digest.update(part.getPdu());
+                if (body.length() > 1200) return;
             }
-            Purchase item = rule.parse(body.toString());
+            Purchase item = rule.parse(body.toString().trim());
             if (item == null) continue;
-            try (Ledger ledger = new Ledger(context)) {
-                ledger.save(0, rule.bank, item, Base64.encodeToString(digest.digest(), Base64.NO_WRAP), false);
+            try (Ledger ledger = Ledger.inbox(context, owner)) {
+                ledger.save(0, rule.bank, item, Purchase.fingerprint(body.toString()), false);
             }
-            context.sendBroadcast(new Intent("tr.academic.os.REFRESH").setPackage(context.getPackageName()));
+            context.sendBroadcast(new Intent(SmsInbox.CHANGED).setPackage(context.getPackageName()));
             return;
         }
     }

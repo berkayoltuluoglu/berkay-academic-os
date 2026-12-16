@@ -18,6 +18,8 @@ Bugünkü durum [Şimdi](../simdi/README.md), açık iş listesi [Gelecek](../ge
 
 ## 16 Aralık 2026
 
+[0.4.0 Android alt çubuğu ve SMS takibi](android-0.4.0.md)
+
 [0.3.0 tek mobil arayüz ve finans eşitlemesi](android-0.3.0.md)
 
 [0.1.1 finans denemesi](android-0.1.1.md) ve [0.2.0 birleşik menü ve güncelleyici](android-0.2.0.md) yerelde derlendi.

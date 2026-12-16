@@ -8,10 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://lhpcoabktuytafrmxjux.supabase.co wss://lhpcoabktuytafrmxjux.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="icon" href="./assets/logo-32.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
   <title>Academic OS</title>
   <script src="./vendor/supabase.js" defer></script>
-  <script type="module" src="./app.mjs?v=5"></script>
+  <script type="module" src="./app.mjs?v=6"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="definitions" aria-hidden="true">
@@ -189,6 +189,12 @@
             <div class="money-row"><h2>Ziraat Bankası</h2><button class="text-button" id="bank-edit">Düzenle</button></div>
             <dl class="profile-totals"><div><dt>Hesap bakiyesi</dt><dd id="bank-balance"></dd></div>
               <div><dt>Kart borcu</dt><dd id="bank-debt"></dd></div></dl>
+          </div>
+          <div class="profile-card" id="sms-inbox" hidden>
+            <h2>Yapı Kredi · SMS takibi</h2>
+            <p class="small muted" id="sms-state"></p>
+            <button class="secondary" id="sms-toggle"></button>
+            <div id="sms-pending"></div>
           </div>
           <button class="secondary" id="legacy-import" hidden>Eski APK kayıtlarını aktar</button>
           <h2>Hareketler</h2><div id="expenses"></div>

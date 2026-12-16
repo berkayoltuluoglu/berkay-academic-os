@@ -6,6 +6,12 @@ ve uygulamayı çalıştırmak için Node/npm kurulumu gerektirmez. Statik dosya
 
 ## Finans ve Android
 
+0.4.0 APK’sında Finans → Yapı Kredi → SMS takibini aç ile yeni SMS izni istenir.
+İzin verilirse tanınan TLCard işlemleri cihazda onay bekler. Onaylanan harcamalar
+normal finans kuyruğuna girer. Ret işlemi bekleyen satırı kaldırır. Çıkış takibi kapatır.
+İzin alınamıyorsa SMS yapıştır kullanılabilir. Geçmiş SMS’ler okunmaz.
+
+
 0.3.0 kaynak sürümünde Bugün, Tüm işler, Günlük, Finans ve Profil aynı arayüzdedir.
 APK güncellemelerini Profil → Sürüm üzerinden kontrol et. Eski telefondaki kayıtları
 doğru hesapla giriş yaptıktan sonra Finans → Eski APK kayıtlarını aktar ile al.

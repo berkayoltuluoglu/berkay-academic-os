@@ -34,11 +34,18 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
   let merchant = '', bank, save;
   const month = $('finance-month');
   function reset() {
+    $('sms-pending').replaceChildren();
     dialog.close(); fields.replaceChildren(); $('expenses').replaceChildren();
     month.value = today().slice(0,7); merchant = ''; bank = null; save = null;
   }
   reset();
+  const inbox = window.AcademicSms;
+  if (inbox) {
+    $('sms-inbox').hidden = false;
+    $('sms-toggle').onclick = () => inbox.toggle();
+  }
   if (android) {
+    document.documentElement.classList.add('android-shell');
     $('version-button').hidden = false;
     $('version-button').textContent = 'Sürüm ' + android.version() + ' · Güncellemeleri kontrol et';
     $('version-button').onclick = () => android.checkUpdates();
@@ -130,8 +137,35 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
     } catch (error) { toast(error.message); }
   };
 
+  function renderInbox(state) {
+    const active = inbox.enabled(), pending = JSON.parse(inbox.pending());
+    $('sms-toggle').textContent = active ? 'Takibi kapat' : 'SMS takibini aç';
+    $('sms-state').textContent = active ? 'Açık · Yeni TLCard alışverişleri onayını bekler.' : 'Kapalı · Geçmiş mesajlar okunmaz.';
+    const list = $('sms-pending');
+    list.replaceChildren();
+    if (!pending) {
+      list.append(node('p','error','Bekleyen işlemler okunamadı.'));
+      return;
+    }
+    for (const {id,...item} of pending) {
+      // The same message can be pasted before the broadcast arrives.
+      if (known(state,'expense',id)) { inbox.dismiss(id); continue; }
+      const entry = node('article'), actions = node('div','money-row');
+      actions.append(button('İncele ve onayla','',() => expense(item,id,true)),
+        button('Reddet','',() => {
+          if (confirm('Bu alışveriş bekleyenlerden kaldırılsın mı?')) {
+            inbox.dismiss(id); renderInbox(current());
+          }
+        }));
+      entry.append(node('strong','',item.title + ' · ' + money(item.cents)),
+        node('p','small muted','Onay bekliyor · ' + item.date.split('-').reverse().join('.') + ' ' + item.time), actions);
+      list.append(entry);
+    }
+  }
+
   function render(rows) {
     const state = current();
+    if (inbox) renderInbox(state);
     const expenses = rows.filter(r => r.entity_kind === 'expense' && r.payload.date.startsWith(month.value)
       && (!merchant || merchant === r.payload.title.toLocaleUpperCase('tr')))
       .sort((a,b) => (b.payload.date+b.payload.time).localeCompare(a.payload.date+a.payload.time));

@@ -64,6 +64,7 @@ function change(kind, id, payload, deleted = false) {
 }
 async function activate(account) {
   if (!account || user?.id === account.id) return;
+  window.AcademicSms?.session(account.id);
   const token = ++generation; user = account; state = emptyState(); lastError = '';
   localStorage.setItem(hintKey, JSON.stringify({ id: account.id, email: account.email }));
   $('login-screen').hidden = true; $('workspace').hidden = false;
@@ -78,6 +79,7 @@ async function activate(account) {
   catch (error) { showError(error); }
 }
 function showLogin() {
+  window.AcademicSms?.session('');
   generation++; user = null; state = emptyState(); syncing = false;
   $('login-screen').hidden = false; $('workspace').hidden = true;
   $('bottom-nav').hidden = true; $('account-button').hidden = true;
@@ -324,6 +326,7 @@ $('logout-button').addEventListener('click', async () => {
   const accountId = user.id; signingOut = true; generation++; renderStatus();
   try {
     await accountLock(accountId, () => clearAccount(accountId));
+    window.AcademicSms?.session('');
     localStorage.removeItem(hintKey); channel?.postMessage({ logout: accountId });
     // Clear this application's owned session keys even if the network is down.
     // A fresh page then has no in-memory SDK session left.
@@ -333,6 +336,7 @@ $('logout-button').addEventListener('click', async () => {
     location.reload();
   } catch (error) { signingOut = false; showError(error); }
 });
+window.addEventListener('smschange', () => { if (tab === 'finance') render(); });
 window.addEventListener('online', () => { renderStatus(); void synchronize(); });
 window.addEventListener('offline', renderStatus);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { render(); void synchronize(); } });

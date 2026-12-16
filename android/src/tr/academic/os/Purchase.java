@@ -41,7 +41,9 @@ final class Purchase {
         try {
             byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
                 .digest(body.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return java.util.Base64.getEncoder().encodeToString(hash);
+            StringBuilder id = new StringBuilder("sms-");
+            for (byte b : hash) id.append(String.format(Locale.ROOT, "%02x", b & 255));
+            return id.toString();
         } catch (java.security.NoSuchAlgorithmException impossible) {
             throw new AssertionError(impossible);
         }

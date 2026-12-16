@@ -5,7 +5,13 @@ import android.content.Context;
 import android.database.sqlite.*;
 
 final class Ledger extends SQLiteOpenHelper {
-    Ledger(Context context) { super(context, "expenses.db", null, 1); }
+    Ledger(Context context) { this(context, "expenses.db"); }
+    private Ledger(Context context, String file) { super(context, file, null, 1); }
+
+    static Ledger inbox(Context context, String owner) {
+        if (!owner.matches("[0-9a-f-]{36}")) throw new IllegalArgumentException();
+        return new Ledger(context, "inbox-" + owner + ".db");
+    }
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE expenses(id INTEGER PRIMARY KEY, bank INTEGER, merchant TEXT, cents INTEGER,"

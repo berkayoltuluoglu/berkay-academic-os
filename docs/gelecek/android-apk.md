@@ -19,7 +19,7 @@
 
 0.1.1 paketinde SMS izni ve otomatik alıcı yok. Kurulumu, elle yapıştırılan mesajın önizlemesini, iptali ve onay sonrası tekrar kontrolünü dene. Yapıştırılan mesajın göndericisi doğrulanamaz.
 
-### Gelecekte otomatik alım için kabul
+### 0.4.0 otomatik alım için cihaz kabulü
 
 - Android kurulumundan sonra SMS izninin verilebildiğini kontrol et. İzin reddedildiğinde, kaldırıldığında veya takip kapatıldığında yeni kayıt oluşmamalı. Android’in [RECEIVE_SMS](https://developer.android.com/reference/android/Manifest.permission#RECEIVE_SMS) izni kısıtlıdır. Elle giriş otomatik alım testinin yerine geçmez.
 - Bilgisayar ve mobil internet kapalı, SMS alımı açıkken uygulama arayüzünü kapat. Yeni alışveriş tek bekleyen kayıt oluşturmalı. Aynı mesajın tekrar teslimi ikinci kayıt üretmemeli. Aynı firmada aynı tutarlı ayrı işlemler korunmalı.

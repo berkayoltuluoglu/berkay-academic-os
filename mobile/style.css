@@ -3,6 +3,7 @@
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #1d352f;
   background: #e7ede8;
+  --bottom-safe: env(safe-area-inset-bottom, 0px);
   --paper: #f8f8f3;
   --muted: #586c65;
   --line: #e0e7df;
@@ -53,8 +54,8 @@ h3 { font-size: 15px; line-height: 1.4; font-weight: 620; letter-spacing: -.015e
 .status-dot.waiting { background: #c46734 }
 .status-dot.spinning { background: var(--pine); animation: pulse .7s alternate infinite }
 #sync-status:not(.sr-only) { font-size: 13px; color: #83512e; margin: 0 0 12px; line-height: 1.45 }
-main { padding: 0 var(--pad) calc(114px + env(safe-area-inset-bottom)) }
-.app-wrap:has(#workspace[hidden]) main { padding-bottom: calc(30px + env(safe-area-inset-bottom)) }
+main { padding: 0 var(--pad) calc(114px + var(--bottom-safe)) }
+.app-wrap:has(#workspace[hidden]) main { padding-bottom: calc(30px + var(--bottom-safe)) }
 .landscape { display: block; width: 100%; height: auto; border-radius: 26px }
 .login-screen { max-width: 426px; margin: auto; padding-top: clamp(2px, 2vh, 22px) }
 .login-screen .landscape { max-height: 215px }
@@ -138,15 +139,15 @@ main { padding: 0 var(--pad) calc(114px + env(safe-area-inset-bottom)) }
 .linked-task { display: flex; align-items: center; justify-content: space-between; color: var(--pine); font-size: 13px; background: var(--mint); border-radius: 11px; padding-left: 12px; overflow-wrap: anywhere }
 .bottom-nav {
   position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: min(540px, 100%);
-  display: flex; gap: 6px; padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  display: flex; gap: 6px; padding: 6px var(--pad) calc(4px + var(--bottom-safe));
   border-radius: 25px 25px 0 0; background: #fff; box-shadow: 0 -5px 28px #203a300c; z-index: 10;
 }
-.bottom-nav button { flex: 1; min-height: 60px; color: var(--muted); font-size: 12px; font-weight: 560; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; border-radius: 18px }
+.bottom-nav button { flex: 1; min-height: 54px; color: var(--muted); font-size: 12px; font-weight: 560; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; border-radius: 18px }
 .bottom-nav .icon { width: 23px; height: 23px }
 .bottom-nav button { transition-property: transform }
 .bottom-nav .active { color: #174f42; background: var(--mint); font-weight: 690 }
 .toast {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(94px + env(safe-area-inset-bottom));
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(94px + var(--bottom-safe));
   max-width: min(90vw, 460px); width: max-content; background: #213f36; color: white; padding: 12px 17px;
   border-radius: 16px; font-size: 14px; line-height: 1.5; z-index: 20; pointer-events: none;
 }
@@ -200,8 +201,7 @@ dialog::backdrop { background: #142e2759; backdrop-filter: blur(4px) }
 }
 @media (max-height: 470px) {
   .login-screen .landscape { display: none }
-  .bottom-nav { position: static; width: 100%; transform: none }
-  main { padding-bottom: 20px }
+  .bottom-nav button { min-height: 48px }
 }
 @keyframes pulse { to { opacity: .25 } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
@@ -219,3 +219,11 @@ dialog::backdrop { background: #142e2759; backdrop-filter: blur(4px) }
 #finance-form .primary { width:100% }
 #finance-section dd { overflow-wrap:anywhere }
 .bottom-nav button { padding-inline:1px; min-width:0 }
+
+/* The APK frame already ends at the Android navigation bar. */
+:root.android-shell { --bottom-safe: 0px }
+.android-shell .topbar { padding-top: 14px }
+#sms-inbox, #sms-pending { display: grid; gap: 10px }
+#sms-pending:empty { display:none }
+#sms-inbox h2 { font-size:16px }
+#sms-pending article { border-top:1px solid var(--line); padding-top:10px; overflow-wrap:anywhere }

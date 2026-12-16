@@ -9,7 +9,7 @@ final class MobileView {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
 
 
-    static WebView create(FinanceActivity activity) {
+    static WebView create(FinanceActivity activity, SmsInbox inbox) {
         WebView web = new WebView(activity);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
@@ -17,6 +17,7 @@ final class MobileView {
         web.getSettings().setAllowContentAccess(false);
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(activity, "AcademicAndroid");
+        web.addJavascriptInterface(inbox, "AcademicSms");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;

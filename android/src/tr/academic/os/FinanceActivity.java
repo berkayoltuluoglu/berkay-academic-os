@@ -10,17 +10,22 @@ import org.json.*;
 public final class FinanceActivity extends Activity {
     private WebView web;
     private Updates updates;
+    private SmsInbox inbox;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         updates = new Updates(this);
-        web = MobileView.create(this);
+        inbox = new SmsInbox(this, () -> web.evaluateJavascript(
+            "window.dispatchEvent(new Event('smschange'))", null));
+        web = MobileView.create(this, inbox);
         var frame = new android.widget.FrameLayout(this);
         frame.addView(web);
         frame.setOnApplyWindowInsetsListener((v, i) -> {
             v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(),
                 i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom());
-            return i;
+            // WebView must not apply the same system/IME insets a second time.
+            return android.os.Build.VERSION.SDK_INT >= 30
+                ? android.view.WindowInsets.CONSUMED : i.consumeSystemWindowInsets();
         });
         setContentView(frame);
     }
@@ -62,8 +67,18 @@ public final class FinanceActivity extends Activity {
         } catch (JSONException | RuntimeException ex) { return "null"; }
     }
 
-    @Override protected void onResume() { super.onResume(); updates.resume(); }
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        if (code == SmsInbox.REQUEST) inbox.permissionResult();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        updates.resume();
+        inbox.refresh();
+    }
     @Override protected void onDestroy() {
+        inbox.close();
         updates.close();
         web.destroy();
         super.onDestroy();
