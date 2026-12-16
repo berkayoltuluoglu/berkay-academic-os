@@ -6,6 +6,16 @@ ve uygulamayı çalıştırmak için Node/npm kurulumu gerektirmez. Statik dosya
 
 ## Finans ve Android
 
+[1.0.0 sürüm adayı](../gecmis/android-0.6.0-1.0.0.md) önceki sürümleri kapsar.
+Önce [finans ayrıntıları geçişini](supabase.md#finans-ayrıntıları) kontrol et.
+
+- Finans → Ekstre yükle ile kartı ve harcama işaretini seç. CSV veya TSV dosyasında Tarih, Açıklama ve Tutar başlıklarını kullan. Borç ve Alacak ayrıysa yalnızca Borç alınır. En fazla 5 MB ve 1000 hareket desteklenir. PDF ve XLSX doğrudan okunmaz.
+- Dosya cihazda açılır. Önizlemede daha önce aktarılan satırlar kilitlenir. Olası tekrarlar seçilmeden gelir. Seçili toplamı kontrol edip aktarımı onayla. Hareketler kartın dönem borcunu değiştirmez.
+- Harcamayı düzenleyerek kategori seç. Aylık grafikleri ve işyeri toplamlarını kart filtresiyle incele.
+- Worldcard ve Bankkart Combo için dönem borcuyla birlikte son ödeme tarihini girebilirsin. Borç sıfırlanınca uyarı kalkar.
+- APK’da Profil → Hatırlatmalar bölümünde günlük, görev ve kart uyarılarını ayrı ayrı aç. Saat ve sessiz aralığı seçip kaydet. Saatsiz görevler seçilen saati kullanır. Uyarılar Türkiye saatine göre cihazda planlanır ve gecikebilir. Başka cihazdaki değişiklikler eşitlemeden sonra etkili olur. PWA bildirim göndermez.
+
+
 0.5.0 ile Finans ekranında ayı seçip Worldcard veya Bankkart Combo satırına dokunarak
 dönem borcunu gir, düzenle veya sil. Dönem bir takvim ayıdır. 0 TL girilebilir.
 Girilmemiş borç toplamda sayılmaz. Dönemsiz Ziraat borcu, kaydı bulunmayan bir ayda
@@ -156,7 +166,7 @@ Telefon adresi: https://berkayoltuluoglu.github.io/berkay-academic-os/
 Yayın yalnızca **Publish mobile web (Pages)** adlı `workflow_dispatch` akışı elle
 başlatıldığında yapılır. Master'a normal push yapmak mobil yayını tetiklemez.
 Akış mobil çekirdek ve paketleme testlerini çalıştırır, ardından
-`scripts/build-mobile.mjs` ile izin verilen 15 dosya ve `.nojekyll` dosyasını
+`scripts/build-mobile.mjs` ile izin verilen 17 dosya ve `.nojekyll` dosyasını
 hazırlar. Testler, yerel sunucu aracı, geliştirme kılavuzları, Supabase SQL'i ve
 masaüstü uygulaması Pages'e gönderilmez.
 

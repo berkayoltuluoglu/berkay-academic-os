@@ -1,3 +1,4 @@
+import { emptyState, enqueue, resolveConflict, syncPass, visibleRows } from '../../mobile/core.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomUUID } from 'node:crypto';
@@ -39,12 +40,14 @@ test('Academic OS Supabase migration and access rules', { timeout: 60000 }, asyn
     await db.exec(migration);
     await db.exec(await readFile(new URL('../migrations/20261216130000_mobile_finance.sql', import.meta.url), 'utf8'));
     await db.exec(await readFile(new URL('../migrations/20261216160000_card_debts.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../migrations/20261216190000_finance_details.sql', import.meta.url), 'utf8'));
     await t.test('monthly debts isolate cards, months and users and allow explicit zero', async () => {
       const save = (id, payload, version=0) => db.query(
         "select public.aos_apply_card_debt('card_debt',$1,$2::jsonb,$3,$4,false) as r",
         [id,JSON.stringify(payload),version,randomUUID()]).then(r=>r.rows[0].r);
       await asRole('authenticated',userA,async () => {
-        await save('world-2026-12',{debt:12500});
+        await save('world-2026-12',{debt:12500,dueDate:'2027-01-08'});
+        await rejectsCode(()=>save('world-2026-11',{debt:0,dueDate:'bad'}),'22023');
         await save('combo-2026-12',{debt:0});
         await save('world-2027-01',{debt:670});
         await rejectsCode(()=>save('world-2026-12',{debt:0}),'40001');
@@ -69,6 +72,8 @@ test('Academic OS Supabase migration and access rules', { timeout: 60000 }, asyn
         assert.deepEqual(await save(expense,id),first);
         await rejectsCode(() => save(expense),'40001');
         await rejectsCode(() => save({...expense, sms:'raw'}),'22023');
+        await save({...expense,bank:'Worldcard',category:'Market'},randomUUID(),'expense','two');
+        await rejectsCode(()=>save({...expense,category:'unknown'}),'22023');
         await rejectsCode(() => save({...expense, cents:0.5}),'22023');
         assert.equal((await save({balance:-50,debt:0},randomUUID(),'bank','ziraat')).payload.balance,-50);
         await rejectsCode(() => db.query('delete from public.aos_finance'),'42501');
@@ -175,6 +180,42 @@ test('Academic OS Supabase migration and access rules', { timeout: 60000 }, asyn
         ]) await rejectsCode(() => apply(kind, id, value, version), '22023');
         await rejectsCode(() => apply('task', 'missing', {}, 0, randomUUID(), true), '22023');
         await rejectsCode(() => apply('task', 'missing', { title: 'x' }, 1), '40001');
+      });
+    });
+    await t.test('two mobile caches reconcile imports, a stale debt edit and deletion through SQL', async () => {
+      await asRole('authenticated',userB,async()=>{
+        const rows = async (sql, params) => (await db.query(sql,params)).rows;
+        const api = {
+          pull:async()=>[],
+          pullCards:cursor=>rows('select * from public.aos_finance_feed where change_seq>$1 order by change_seq',[cursor]),
+          pullFinance:async()=>{throw Error('unexpected fallback');},
+          detailsAvailable:async()=>(await rows('select public.aos_finance_details_ready() as ok',[]))[0].ok,
+          get:async(k,id)=>(await rows('select * from public.aos_finance_feed where entity_kind=$1 and entity_id=$2',[k,id]))[0],
+          apply:async o=>{
+            const fn=o.p_entity_kind==='expense'?'aos_apply_finance':'aos_apply_card_debt';
+            return (await rows('select public.'+fn+'($1,$2,$3::jsonb,$4,$5::uuid,$6) as r',
+              [o.p_entity_kind,o.p_entity_id,JSON.stringify(o.p_payload),o.p_expected_version,o.p_operation_id,o.p_is_deleted]))[0].r;
+          }
+        };
+        const a=emptyState(), b=emptyState(), sync=async state=>assert.equal(await syncPass(state,api,async()=>{}),null);
+        await sync(a);
+        enqueue(a,'expense','st-one',{bank:'Bankkart Combo',title:'Market',cents:4200,date:'2026-12-10',time:'15:00',category:'Market'});
+        enqueue(a,'card_debt','world-2026-12',{debt:25000,dueDate:'2027-01-05'});
+        await sync(a); await sync(b);
+        assert.equal(visibleRows(b).length,2);
+        enqueue(b,'card_debt','world-2026-12',{debt:20000});
+        enqueue(a,'card_debt','world-2026-12',{debt:10000});
+        await sync(a); await sync(b);
+        assert.equal(b.pending[0].status,'conflict');
+        resolveConflict(b,'card_debt:world-2026-12','remote');
+        enqueue(b,'expense','st-one',{},true);
+        await sync(b); await sync(a);
+        assert.deepEqual(visibleRows(a).map(r=>r.payload.debt),[10000]);
+        // PGlite returns Date for a SELECT and an ISO string for the JSONB RPC.
+        const snapshot = state => visibleRows(state).map(row => ({
+          ...row, updated_at: new Date(row.updated_at).toISOString()
+        }));
+        assert.deepEqual(snapshot(b),snapshot(a));
       });
     });
   } finally { await db.close(); }

@@ -1,3 +1,4 @@
+import { statementUI } from './statements.mjs';
 import { today, validDate, uuid, enqueue } from './core.mjs';
 
 export function cents(value, negative = false) {
@@ -22,12 +23,33 @@ const money = n => n == null ? '—' : (n / 100).toLocaleString('tr-TR', {style:
 const input = n => n == null ? '' : (n / 100).toFixed(2).replace('.',',');
 const localTime = () => new Date().toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'});
 
+const categories = ['Market','Yeme içme','Ulaşım','Faturalar','Eğitim','Sağlık','Alışveriş','Diğer'];
+export function analyze(items, period, bank='') {
+  const months = new Map(), firms = new Map(), groups = new Map();
+  for (let i=5;i>=0;i--) {
+    const date=new Date(period+'-01T12:00:00Z');
+    date.setUTCMonth(date.getUTCMonth()-i);
+    months.set(date.toISOString().slice(0,7),0);
+  }
+  const add = (map,key,value) => map.set(key,(map.get(key)||0)+value);
+  for (const p of items) {
+    if (bank && p.bank!==bank) continue;
+    const m=p.date.slice(0,7);
+    if (months.has(m)) add(months,m,p.cents);
+    if (m!==period) continue;
+    add(groups,p.category || 'Diğer',p.cents);
+    add(firms,p.title.trim().replace(/\s+/g,' ').toLocaleUpperCase('tr'),p.cents);
+  }
+  const sorted = map => [...map].sort((a,b)=>b[1]-a[1]);
+  return {months:[...months], firms:sorted(firms), groups:sorted(groups)};
+}
+
 const cards = {world:'Worldcard', combo:'Bankkart Combo'};
 const periodName = period => new Date(period + '-01T12:00:00').toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
 export function describeRecord(payload, id = '') {
-  if (/^(world|combo)-[0-9]{4}-[0-9]{2}$/.test(id)) return cards[id.split('-')[0]] + ' · ' + periodName(id.slice(-7)) + ' · ' + money(payload.debt);
+  if (/^(world|combo)-[0-9]{4}-[0-9]{2}$/.test(id)) return cards[id.split('-')[0]] + ' · ' + periodName(id.slice(-7)) + ' · ' + money(payload.debt) + (payload.dueDate ? ' · ' + payload.dueDate : '');
   if ('balance' in payload || 'debt' in payload)
-    return 'Ziraat · Bakiye ' + money(payload.balance) + ' · Borç ' + money(payload.debt);
+    return 'Ziraat · Bakiye ' + money(payload.balance) + ' · Borç ' + money(payload.debt) + (payload.dueDate ? ' · ' + payload.dueDate : '');
   if ('cents' in payload) return [payload.title, money(payload.cents), payload.bank, payload.date, payload.time].join(' · ');
   return payload.title || payload.name || 'Kayıt';
 }
@@ -37,6 +59,7 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
   let merchant = '', save;
   const month = $('finance-month');
   function reset() {
+    $('analysis-body').replaceChildren(); $('analytics').open=false;
     $('sms-pending').replaceChildren();
     dialog.close(); fields.replaceChildren(); $('expenses').replaceChildren();
     month.value = today().slice(0,7); merchant = ''; save = null; $('other-items').replaceChildren();
@@ -58,8 +81,8 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
     const wrap = node('label','',label);
     const control = node(type === 'select' || type === 'textarea' ? type : 'input');
     if (type === 'select') {
-      for (const name of ['Yapı Kredi','Diğer']) {
-        const option = node('option','',name === 'Diğer' ? name : 'Yapı Kredi TLcard');
+      for (const name of ['Yapı Kredi','Worldcard','Bankkart Combo','Diğer']) {
+        const option = node('option','',name === 'Yapı Kredi' ? 'Yapı Kredi TLcard' : name);
         option.value = name; control.append(option);
       }
     } else if (type === 'textarea') { control.rows = 5; control.maxLength = 1200; }
@@ -89,11 +112,14 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
     finally { $('finance-save').disabled = false; }
   };
 
+  statementUI({$,field,form,node,fields,stored,current,account,synchronize,toast,month,cents,money});
+
   function expense(data = {}, id = uuid(), imported = false) {
     form(imported ? 'Alışverişi incele' : 'Harcama', imported ? 'Onayla' : 'Kaydet', async values => {
       const amount = cents(values.amount), title = values.title.trim();
       if (!title || amount <= 0 || !validDate(values.date) || !values.time) throw Error('Firma, pozitif tutar, tarih ve saat gerekli.');
       const payload = {title, bank:values.bank, cents:amount, date:values.date, time:values.time};
+      if (values.category !== 'Diğer') payload.category = values.category;
       if (imported && known(current(), 'expense', id)) throw Error('Bu mesaj daha önce işlendi.');
       await change('expense', id, payload);
       month.value = values.date.slice(0,7); merchant = ''; month.dispatchEvent(new Event('change'));
@@ -101,6 +127,9 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
     field('title','Firma',data.title).maxLength = 90;
     field('amount','Tutar (TL)',input(data.cents)).placeholder = '0,00';
     field('bank','Kart',data.bank || 'Yapı Kredi','select');
+    const category=field('category','Kategori','','select');
+    category.replaceChildren(...categories.map(name=>new Option(name,name)));
+    category.value=data.category || 'Diğer';
     field('date','İşlem tarihi',data.date || (today().startsWith(month.value) ? today() : month.value + '-01'),'date');
     field('time','Saat',data.time || localTime(),'time');
   }
@@ -130,10 +159,16 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
     const period = month.value, id = card + '-' + period;
     form(cards[card], 'Kaydet', async values => {
       const debt = cents(values.amount);
-      await change('card_debt',id,{debt});
+      const payload={debt};
+      if (values.dueDate) {
+        if (!validDate(values.dueDate)) throw Error('Son ödeme tarihini kontrol et.');
+        payload.dueDate=values.dueDate;
+      }
+      await change('card_debt',id,payload);
     });
     fields.append(node('p','small muted',periodName(period) + ' · Kredi kartı'));
     const amount = field('amount','Dönem borcu (TL)',input(record?.payload.debt));
+    field('dueDate','Son ödeme tarihi (isteğe bağlı)',record?.payload.dueDate || '','date');
     amount.placeholder = '0,00'; amount.inputMode = 'decimal';
     if (record) fields.append(button('Bu dönemin borcunu sil','',async () => {
       if (!confirm(cards[card] + ' · ' + periodName(period) + ' borcu silinsin mi?')) return;
@@ -190,10 +225,14 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
     if (inbox) renderInbox(state);
     if (!month.value || !month.validity.valid) month.value = today().slice(0,7);
     const previous = rows.find(r => r.entity_kind === 'bank' && r.entity_id === 'ziraat')?.payload.debt;
+    $('due-list').replaceChildren();
     let total = 0, count = 0;
     for (const card of Object.keys(cards)) {
       const record = rows.find(r => r.entity_kind === 'card_debt' && r.entity_id === card + '-' + month.value);
       if (record) { total += record.payload.debt; count++; }
+      const due=record?.payload.dueDate;
+      if (due && record.payload.debt>0) $('due-list').append(node('p',due<today()?'small error':'small muted',
+        cards[card] + ' · Son ödeme ' + due.split('-').reverse().join('.')));
       $(card+'-debt').textContent = record ? money(record.payload.debt) : '+ Borç ekle';
       $(card+'-edit').onclick = () => editDebt(card,record,card === 'combo' ? previous : null);
     }
@@ -207,12 +246,34 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
     $('expense-count').textContent = 'Aylık harcama · ' + expenses.length + ' işlem';
     $('finance-total').textContent = money(expenses.reduce((sum,r) => sum+r.payload.cents,0));
     $('finance-status').textContent = state.financeReady === false ? 'Finans eşitlemesi henüz kurulmadı. Kayıtlar bu cihazda bekliyor.'
+      : state.detailsReady === false ? 'Yeni finans kayıtları cihazda bekliyor. Supabase finans güncellemesi gerekli.'
       : state.cardsReady === false ? 'Dönem borçları bu cihazda bekliyor. Kart eşitlemesi henüz kurulmadı.'
       : state.pending.some(op => ['bank','expense','card_debt'].includes(op.p_entity_kind)) ? 'Eşitleme bekleniyor' : '';
     $('finance-status').hidden = !$('finance-status').textContent;
     $('legacy-import').hidden = !android || state.imported || !android.hasLegacy();
     $('finance-filter').hidden = !merchant;
     $('finance-filter').textContent = merchant + ' · ' + money(displayed.reduce((sum,r)=>sum+r.payload.cents,0)) + ' ×';
+    function charts() {
+      const data=analyze(rows.filter(r=>r.entity_kind==='expense').map(r=>r.payload),month.value,$('analysis-card').value);
+      const body=$('analysis-body');
+      body.replaceChildren();
+      const bars=(heading,entries)=>{
+        body.append(node('h3','',heading));
+        if (!entries.length) body.append(node('p','small muted','Bu dönemde hareket yok.'));
+        const max=entries.reduce((n,[,v])=>Math.max(n,v),1);
+        for (const [key,value] of entries) {
+          const row=node('div','chart-line'), bar=node('progress');
+          bar.max=max; bar.value=value; bar.setAttribute('aria-label',key);
+          row.append(node('span','',key),node('strong','',money(value)),bar); body.append(row);
+        }
+      };
+      bars('Son 6 ay',data.months.map(([m,v])=>[periodName(m),v]));
+      bars('Kategori · '+periodName(month.value),data.groups);
+      bars('Firmalar',data.firms);
+    }
+    $('analytics').ontoggle = () => { if ($('analytics').open) charts(); };
+    $('analysis-card').onchange = charts;
+    if ($('analytics').open) charts();
     $('other-expenses').hidden = !other.length;
     $('other-items').replaceChildren();
     const list = $('expenses'); list.replaceChildren();
@@ -225,7 +286,7 @@ export function financeUI({$, node, button, change, stored, synchronize, toast, 
       actions.append(button('Düzenle','', () => expense(p,id)),button('Sil','',async () => {
         if (confirm('Bu harcama silinsin mi?')) await change('expense',id,{},true);
       }));
-      card.append(line,node('p','small muted',p.bank + ' · ' + p.date.split('-').reverse().join('.') + ' ' + p.time),actions);
+      card.append(line,node('p','small muted',p.bank + ' · ' + (p.category || 'Diğer') + ' · ' + p.date.split('-').reverse().join('.') + ' ' + p.time),actions);
       (tlcard ? list : $('other-items')).append(card);
     }
   }

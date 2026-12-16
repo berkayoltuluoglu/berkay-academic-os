@@ -16,6 +16,13 @@ export function createBackend() {
   return {
     client,
     api: {
+      detailsAvailable: async () => {
+        try { return await unwrap(client.rpc('aos_finance_details_ready', {})); }
+        catch (error) {
+          if (['PGRST202','42883'].includes(error.code)) return false;
+          throw error;
+        }
+      },
       apply: op => {
         const { status, error, ...args } = op;
         return unwrap(client.rpc(endpoint(op.p_entity_kind)[1], args));

@@ -4,6 +4,20 @@ Depo kökündeki `supabase/` klasörü ilk veritabanı altyapısını kurar. İl
 Telefon push bildirimi henüz uygulanmadı.
 Bu dosyalarda proje URL'si, API anahtarı veya kullanıcı verisi bulunmaz.
 
+## Finans ayrıntıları
+
+Kart dönemleri kuruluysa SQL Editor içinde yalnızca
+[finans ayrıntıları SQL dosyasını](../../supabase/migrations/20261216190000_finance_details.sql)
+bir kez çalıştır. Kart dönemleri eksikse önce aşağıdaki kart geçişini uygula.
+Bu güncelleme mevcut kayıtları korur, harcama kategorisi, kart adı ve son ödeme
+tarihi için yazma işlevlerini günceller. 1.0.0 yeni alanları gerektiren işlemleri
+geçiş tamamlanana kadar cihazda bekletir. Kurulumu kontrol etmek için şu sorgunun
+sonucu true olmalı.
+
+```sql
+select public.aos_finance_details_ready();
+```
+
 ## Kart dönemleri
 
 Mobil finans kurulumu tamamlanmış projede

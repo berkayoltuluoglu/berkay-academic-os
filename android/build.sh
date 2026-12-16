@@ -10,7 +10,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p "$work"/{classes,dex,res/drawable-nodpi} build
 cp ../mobile/assets/logo-256.png "$work/res/drawable-nodpi/logo.png"
 mkdir -p "$work/site"/{assets,vendor}
-cp ../mobile/{index.html,style.css,app.mjs,core.mjs,finance.mjs,storage.mjs,api.mjs,config.js,manifest.webmanifest} "$work/site/"
+cp ../mobile/{index.html,style.css,app.mjs,core.mjs,finance.mjs,statements.mjs,reminders.mjs,storage.mjs,api.mjs,config.js,manifest.webmanifest} "$work/site/"
 cp ../mobile/assets/{logo,logo-256,logo-32}.png "$work/site/assets/"
 cp ../mobile/vendor/supabase.js "$work/site/vendor/"
 cp ../docs/simdi/lisanslar/supabase.md "$work/site/vendor/NOTICE.md"

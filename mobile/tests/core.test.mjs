@@ -132,3 +132,69 @@ test('old finance schema still syncs expenses until debt migration is available'
   assert.equal(s.pending.length,0);
   assert.equal(s.records['card_debt:world-2026-12'].payload.debt,0);
 });
+
+import { preview } from '../statements.mjs';
+test('preview separates incoming amounts, repeated imports and possible SMS matches', async()=>{
+  const state=emptyState();
+  const csv='Tarih;Açıklama;Tutar;Referans\n01.12.2026;"Market; A";-1.200,50;A1\n02.12.2026;İade;50,00;R1\n01.12.2026;Başka;-1.200,50;A1';
+  const first=await preview(csv,'Worldcard',true,cents,state);
+  assert.equal(first.skipped,1);
+  assert.equal(first.entries[0].p.cents,120050);
+  assert.equal(first.entries[1].duplicate,true);
+  enqueue(state,'expense',first.entries[0].id,first.entries[0].p);
+  assert.ok((await preview(csv,'Worldcard',true,cents,state)).entries[0].duplicate);
+  const tsv='Tarih\tFirma\tBorç\tAlacak\n2026-12-01\tMarket\t1200,50\t0';
+  assert.ok((await preview(tsv,'Worldcard',false,cents,state)).entries[0].similar);
+  assert.ok(!(await preview(tsv,'Bankkart Combo',false,cents,state)).entries[0].similar);
+  await assert.rejects(()=>preview(tsv.replace('12-01','02-31'),'Worldcard',false,cents,state));
+});
+
+import { analyze } from '../finance.mjs';
+test('charts keep months and cards separate and aggregate merchant names',()=>{
+  const x={title:'Market',date:'2026-01-03',bank:'Worldcard',cents:51,category:'Market'};
+  const totals=analyze([x,{...x,title:' MARKET '},{...x,bank:'Diğer'},{...x,date:'2025-12-30'}],'2026-01','Worldcard');
+  assert.deepEqual(totals.months.slice(-2),[['2025-12',51],['2026-01',102]]);
+  assert.deepEqual(totals.groups,[['Market',102]]);
+  assert.deepEqual(totals.firms,[['MARKET',102]]);
+});
+
+import { scheduleFor } from '../reminders.mjs';
+test('a paid, deleted or rescheduled card leaves no stale reminder',()=>{
+  const debt={entity_kind:'card_debt',entity_id:'world-2026-12',payload:{debt:500,dueDate:'2027-01-03'}};
+  const settings={debt:true,time:'08:15'};
+  assert.equal(scheduleFor([debt],settings)[0].when,'2027-01-03T08:15');
+  debt.payload.dueDate='2027-01-06';
+  assert.equal(scheduleFor([debt],settings)[0].when,'2027-01-06T08:15');
+  debt.payload.debt=0;
+  assert.deepEqual(scheduleFor([debt],settings),[]);
+  assert.deepEqual(scheduleFor([],settings),[]);
+});
+
+test('task alerts follow due time, completion, postponement and quiet hours',()=>{
+  const task={entity_kind:'task',entity_id:'x',payload:{title:'Oku',date:'2026-12-25',dueTime:'12:00'}};
+  const opts={time:'09:00',task:true,daily:true,quiet:true,start:'22:00',end:'08:00'};
+  const entries=scheduleFor([task],opts);
+  assert.equal(entries[1].when,'2026-12-25T12:00');
+  assert.equal(entries[1].quietEnd,'08:00');
+  task.payload.date='2026-12-26'; task.payload.dueTime=null;
+  assert.equal(scheduleFor([task],opts)[1].when,'2026-12-26T09:00');
+  task.payload.status='Tamamlandı';
+  assert.deepEqual(scheduleFor([task],opts).map(x=>x.id),['daily']);
+});
+
+test('a missing finance update cannot let later operations overtake a queued import',async()=>{
+  const s=emptyState(), sent=[];
+  s.financeReady=true;
+  const api={detailsAvailable:async()=>false,pull:async()=>[],apply:async op=>{
+    sent.push(op.p_operation_id);
+    return {...row(op.p_entity_id,op.p_expected_version+1,sent.length),entity_kind:op.p_entity_kind,payload:op.p_payload};
+  }};
+  enqueue(s,'expense','one',{bank:'Worldcard'},false,'import');
+  enqueue(s,'expense','one',{},true,'delete');
+  enqueue(s,'task','two',{title:'Test'},false,'task');
+  await syncPass(s,api,async()=>{});
+  assert.deepEqual(sent,['task']);
+  api.detailsAvailable=async()=>true;
+  await syncPass(s,api,async()=>{});
+  assert.deepEqual(sent,['task','import','delete']);
+});

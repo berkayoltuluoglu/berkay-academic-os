@@ -8,10 +8,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://lhpcoabktuytafrmxjux.supabase.co wss://lhpcoabktuytafrmxjux.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <link rel="icon" href="./assets/logo-32.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=12">
   <title>Academic OS</title>
   <script src="./vendor/supabase.js" defer></script>
-  <script type="module" src="./app.mjs?v=7"></script>
+  <script type="module" src="./app.mjs?v=12"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="definitions" aria-hidden="true">
@@ -195,6 +195,7 @@
               <span>Bankkart Combo<small>Ziraat Bankası</small></span>
               <strong id="combo-debt"></strong><span aria-hidden="true">›</span>
             </button>
+            <div id="due-list"></div>
           </div>
           <div class="profile-card finance-summary">
             <div class="money-row"><h2>Yapı Kredi TLcard</h2><span class="small">Banka kartı</span></div>
@@ -202,11 +203,21 @@
             <div class="money-row"><button id="expense-new" class="secondary">+ Harcama</button>
               <button id="sms-open" class="secondary">SMS yapıştır</button></div>
           </div>
+          <details id="analytics" class="profile-card">
+            <summary>Harcama analizi</summary>
+            <select id="analysis-card" aria-label="Analiz kartı">
+              <option value="">Tüm kartlar</option><option value="Yapı Kredi">TLcard</option>
+              <option>Worldcard</option><option>Bankkart Combo</option><option>Diğer</option>
+            </select>
+            <p class="small muted">Yalnızca kayıtlı hareketler. Ekstre borçları toplama dahil edilmez.</p>
+            <div id="analysis-body"></div>
+          </details>
+          <button id="import-statement" class="secondary">Ekstre yükle · CSV / TSV</button>
           <p id="finance-status" class="small muted"></p>
           <div id="sms-pending" class="profile-card"></div>
           <div class="money-row"><h2>TLcard hareketleri</h2><button id="finance-filter" class="text-button" hidden></button></div>
           <div id="expenses"></div>
-          <details id="other-expenses" hidden><summary>Diğer harcamalar</summary><div id="other-items"></div></details>
+          <details id="other-expenses" hidden><summary>Kredi kartları ve diğer harcamalar</summary><div id="other-items"></div></details>
           <div class="profile-card" id="sms-inbox" hidden>
             <h2>Yapı Kredi · SMS takibi</h2>
             <p class="small muted" id="sms-state"></p>
@@ -239,6 +250,19 @@
               <svg class="icon" aria-hidden="true"><use href="#i-sync"/></svg>
             </button>
           </div>
+          <form id="reminder-options" class="profile-card" hidden>
+            <h2>Hatırlatmalar</h2>
+            <label><input type="checkbox" id="remind-debt"> Kart son ödeme günü</label>
+            <label><input type="checkbox" id="remind-daily"> Her gün Bugün ekranını hatırlat</label>
+            <label><input type="checkbox" id="remind-task"> Tarihli görevler</label>
+            <p class="small muted">Saatli görevler kendi saatinde, diğerleri seçtiğin saatte hatırlatılır.</p>
+            <label>Bildirim saati (İstanbul)<input id="remind-time" type="time" required value="09:00"></label>
+            <label><input type="checkbox" id="quiet"> Sessiz saatler</label>
+            <div class="money-row" id="quiet-hours" hidden><label>Başla<input id="quiet-start" type="time" value="22:00"></label>
+              <label>Bitir<input id="quiet-end" type="time" value="08:00"></label></div>
+            <p id="reminder-status" class="small muted"></p>
+            <button class="secondary" type="submit">Hatırlatmaları kaydet</button>
+          </form>
           <button class="secondary" id="version-button" hidden></button>
           <button id="install-button" class="secondary" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Ana ekrana ekle</button>
           <button id="logout-button" class="secondary"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Çıkış</button>
@@ -254,6 +278,17 @@
     </nav>
     <p id="toast" class="toast" role="status" hidden></p>
   </div>
+  <dialog id="task-schedule" aria-labelledby="schedule-heading">
+    <form id="schedule-form">
+      <div class="dialog-heading"><h2 id="schedule-heading">Görev zamanı</h2><button type="button" id="schedule-close" aria-label="Kapat">×</button></div>
+      <p id="schedule-title"></p>
+      <label>Tarih<input type="date" id="schedule-day"></label>
+      <label>Saat<input type="time" id="schedule-time"></label>
+      <p class="small muted">Tarih boşsa hatırlatma kurulmaz. Bildirimleri APK’da Profil bölümünden açabilirsin.</p>
+      <p id="schedule-error" class="error"></p>
+      <button type="submit" class="primary">Kaydet</button>
+    </form>
+  </dialog>
   <dialog id="finance-dialog" aria-labelledby="finance-heading">
     <form id="finance-form">
       <div class="dialog-heading"><h2 id="finance-heading"></h2><button type="button" id="finance-close" class="icon-button" aria-label="Kapat">×</button></div>

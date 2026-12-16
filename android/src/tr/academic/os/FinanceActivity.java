@@ -10,14 +10,38 @@ import org.json.*;
 public final class FinanceActivity extends Activity {
     private WebView web;
     private Updates updates;
+    private ReminderBridge reminders;
     private SmsInbox inbox;
+    private ValueCallback<android.net.Uri[]> chooser;
+
+    boolean chooseStatement(ValueCallback<android.net.Uri[]> result) {
+        if (chooser != null) chooser.onReceiveValue(null);
+        chooser = result;
+        var intent = new android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("*/*");
+        try { startActivityForResult(intent, 81); }
+        catch (android.content.ActivityNotFoundException e) { chooser = null; result.onReceiveValue(null); }
+        return true;
+    }
+
+    @Override protected void onActivityResult(int request, int status, android.content.Intent data) {
+        super.onActivityResult(request, status, data);
+        if (request != 81 || chooser == null) return;
+        var uri = status == RESULT_OK && data != null ? data.getData() : null;
+        boolean allowed = uri != null && "content".equals(uri.getScheme())
+            && !getPackageName().concat(".updates").equals(uri.getAuthority())
+            && (data.getFlags() & android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0;
+        chooser.onReceiveValue(allowed ? new android.net.Uri[]{uri} : null);
+        chooser = null;
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         updates = new Updates(this);
         inbox = new SmsInbox(this, () -> web.evaluateJavascript(
             "window.dispatchEvent(new Event('smschange'))", null));
-        web = MobileView.create(this, inbox);
+        reminders = new ReminderBridge(this);
+        web = MobileView.create(this, inbox, reminders);
         var frame = new android.widget.FrameLayout(this);
         frame.addView(web);
         frame.setOnApplyWindowInsetsListener((v, i) -> {
@@ -69,15 +93,29 @@ public final class FinanceActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
+        if (code == ReminderBridge.PERMISSION) reminders.refresh();
         if (code == SmsInbox.REQUEST) inbox.permissionResult();
+    }
+
+    @Override protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        reminders.refresh();
+    }
+
+    void notifyWeb() {
+        if (web != null && !isDestroyed()) web.evaluateJavascript(
+            "window.dispatchEvent(new Event('reminderchange'))", null);
     }
 
     @Override protected void onResume() {
         super.onResume();
         updates.resume();
+        reminders.refresh();
         inbox.refresh();
     }
     @Override protected void onDestroy() {
+        if (chooser != null) chooser.onReceiveValue(null);
         inbox.close();
         updates.close();
         web.destroy();

@@ -9,15 +9,21 @@ final class MobileView {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
 
 
-    static WebView create(FinanceActivity activity, SmsInbox inbox) {
+    static WebView create(FinanceActivity activity, SmsInbox inbox, ReminderBridge reminders) {
         WebView web = new WebView(activity);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<android.net.Uri[]> result, FileChooserParams params) {
+                if (!(ORIGIN + "index.html").equals(view.getUrl())) return false;
+                return activity.chooseStatement(result);
+            }
+        });
         web.addJavascriptInterface(activity, "AcademicAndroid");
         web.addJavascriptInterface(inbox, "AcademicSms");
+        web.addJavascriptInterface(reminders, "AcademicReminders");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;

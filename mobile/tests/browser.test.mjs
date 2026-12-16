@@ -33,6 +33,7 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
     if (url.pathname.endsWith('/auth/v1/logout')) return route.fulfill({ status: 204, headers });
     if (url.pathname.includes('/rest/v1/') && request.headers()['authorization'] !== `Bearer ${jwt}`)
       return reply({ code: 'PGRST301', message: 'Expected signed-in user token' }, 401);
+    if (url.pathname.endsWith('/rpc/aos_finance_details_ready')) return reply(true);
     if (url.pathname.endsWith('/rpc/aos_apply_card_debt') || url.pathname.endsWith('/rpc/aos_apply_change') || url.pathname.endsWith('/rpc/aos_apply_finance')) {
       rpcCalls++; const op = request.postDataJSON(), key = `${op.p_entity_kind}:${op.p_entity_id}`;
       if (op.p_payload?.title === 'Yavaş bağlantıdaki iş' && !op.p_is_deleted) {
@@ -215,12 +216,14 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
       await page.locator('#expense-new').click();
       await page.getByLabel('Firma',{exact:true}).fill('Market');
       await page.getByLabel('Tutar (TL)').fill('1.234,50');
+      await page.locator('[name=category]').selectOption('Market');
       await page.locator('#finance-save').click();
-      await page.locator('#expenses').getByText('Market').waitFor();
+      await page.locator('#expenses').getByText('Market',{exact:true}).waitFor();
       const period = await page.locator('#finance-month').inputValue();
       const debt = async (card,amount) => {
         await page.locator('#'+card+'-edit').click();
         await page.getByLabel('Dönem borcu (TL)').fill(amount);
+        await page.locator('[name=dueDate]').fill('2027-01-05');
         await page.locator('#finance-save').click();
         await page.locator('#finance-dialog').waitFor({state:'hidden',timeout:3000});
       };
@@ -249,6 +252,34 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.screenshot({path:screenshots+'/finance.png'});
     });
+    await t.test('statement preview writes only selected rows and cannot double import',async()=>{
+      const month=await page.locator('#finance-month').inputValue();
+      const open=async()=>{
+        await page.locator('#import-statement').click();
+        await page.locator('[name=bank]').selectOption('Worldcard');
+        await page.locator('input[type=file]').setInputFiles({name:'test.csv',mimeType:'text/csv',
+          buffer:Buffer.from('Tarih;Firma;Tutar\n'+month+'-02;Bakkal;-50,00\n'+month+'-03;İade;10,00')});
+        await page.locator('#finance-save').click();
+        await page.locator('.statement-line').waitFor({timeout:3000});
+      };
+      await open();
+      assert.equal(await page.locator('.statement-line').count(),1);
+      await page.locator('#finance-save').click();
+      await page.locator('#other-items').getByText('Bakkal').waitFor({timeout:3000});
+      assert.match(await page.locator('#debt-total').innerText(),/4[.]431,00/);
+      await open();
+      assert.ok(await page.locator('.statement-line input').isDisabled());
+      await page.locator('#finance-close').click();
+    });
+    await t.test('monthly chart excludes credit debt and filters by card',async()=>{
+      await page.locator('#analytics summary').click();
+      await page.locator('#analysis-card').selectOption('Worldcard');
+      await page.locator('#analysis-body').getByText('BAKKAL',{exact:true}).waitFor({timeout:3000});
+      assert.equal(await page.locator('#analysis-body progress').count(),8);
+      await page.locator('#analysis-card').selectOption('Yapı Kredi');
+      assert.match(await page.locator('#analysis-body').innerText(),/1[.]234,50/);
+      await page.screenshot({path:screenshots+'/analysis.png',fullPage:true});
+    });
     await t.test('Android update control belongs to Profile and old phone records require confirmation', async () => {
       await page.addInitScript(() => {
         let owner, enabled = false;
@@ -259,6 +290,7 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
           pending:()=> JSON.stringify(owner && enabled ? waiting : []),
           dismiss:id=>{ if (waiting[0]?.id === id) waiting.pop(); }
         };
+        window.AcademicReminders = {allowed:()=>true, route:()=>'', replace:(id,data)=>window.alerts=JSON.parse(data)};
         window.AcademicAndroid = { version:()=> '0.3.0-preview', checkUpdates:()=>window.checked = true,
           hasLegacy:()=>true, legacy:()=>JSON.stringify({bank:{balance:999},expenses:[]}) };
       });
@@ -286,9 +318,27 @@ test('mobile screens, Supabase SDK, offline queue and cache isolation', { timeou
       await page.locator('#legacy-import').waitFor({state:'hidden'});
       assert.equal(await page.locator('#bank-balance').count(),0);
       await page.locator('[data-tab=profile]').click();
+      await page.locator('#remind-debt').check();
+      await page.locator('#remind-daily').check();
+      await page.locator('#remind-task').check();
+      await page.locator('#reminder-options button').click();
+      assert.equal(await page.evaluate(()=>window.alerts.filter(a=>a.id.startsWith('debt:')).length),2);
+      assert.ok(await page.evaluate(()=>window.alerts.some(a=>a.id==='daily')));
       await page.locator('#version-button').click();
       assert.equal(await page.evaluate(()=>window.checked),true);
       await page.locator('[data-tab=today]').click();
+    });
+    await t.test('rescheduling a task replaces the local alert and completion cancels it',async()=>{
+      await page.locator('#task-title').fill('Hatırlatma testi');
+      await page.getByRole('button',{name:'Görevi ekle',exact:true}).click();
+      await page.getByRole('button',{name:'Hatırlatma testi: tarih ve saat'}).click({timeout:3000});
+      await page.locator('#schedule-day').fill('2030-01-02');
+      await page.locator('#schedule-time').fill('10:30');
+      await page.locator('#schedule-form button[type=submit]').click();
+      await page.waitForFunction(()=>window.alerts.some(a=>a.when==='2030-01-02T10:30'),null,{timeout:3000});
+      await page.locator('[data-tab=tasks]').click();
+      await page.getByRole('button',{name:'Hatırlatma testi: tamamla'}).click({timeout:3000});
+      await page.waitForFunction(()=>!window.alerts.some(a=>a.when==='2030-01-02T10:30'),null,{timeout:3000});
     });
     await t.test('sign-out removes personal cache and stored session on this device', async () => {
       await page.waitForFunction(() => document.getElementById('sync-status').textContent === 'Tüm değişiklikler eşitlendi');

@@ -1,6 +1,6 @@
-const CACHE = 'academic-os-mobile-shell-v7';
+const CACHE = 'academic-os-mobile-shell-v12';
 // The previous worker serves unversioned CSS/JS even with new HTML.
-const SHELL = ['./', './index.html', './style.css?v=7', './app.mjs?v=7', './core.mjs', './finance.mjs', './storage.mjs',
+const SHELL = ['./', './index.html', './style.css?v=12', './app.mjs?v=12', './core.mjs', './finance.mjs', './statements.mjs', './reminders.mjs', './storage.mjs',
   './api.mjs', './config.js', './manifest.webmanifest', './vendor/supabase.js',
   './assets/logo.png', './assets/logo-256.png', './assets/logo-32.png'];
 const urls = new Set(SHELL.map(path => new URL(path, self.registration.scope).href));

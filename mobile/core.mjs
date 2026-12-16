@@ -87,7 +87,14 @@ export function minutesLabel(minutes) {
   return minutes >= 60 ? `${Math.floor(minutes / 60)} sa${minutes % 60 ? ` ${minutes % 60} dk` : ''}` : `${minutes} dk`;
 }
 
+function needsDetails(op) {
+  const p=op.p_payload;
+  return (op.p_entity_kind==='card_debt' && p.dueDate) ||
+    (op.p_entity_kind==='expense' && (p.category || ['Worldcard','Bankkart Combo'].includes(p.bank)));
+}
+
 export function readyToSend(state, op) {
+  if (state.detailsReady===false && needsDetails(op)) return false;
   if (op.p_entity_kind === 'card_debt') return !!state.cardsReady;
   return !['expense','bank'].includes(op.p_entity_kind) || state.financeReady;
 }
@@ -96,12 +103,21 @@ export function readyToSend(state, op) {
 // lock so another tab cannot overwrite a queued change or its cursor.
 export async function syncPass(state, api, persist) {
   let transportError = null;
+  if (api.detailsAvailable && !state.detailsReady && state.pending.some(needsDetails)) {
+    state.detailsReady = await api.detailsAvailable();
+    if (state.detailsReady) {
+      for (const op of state.pending) if (op.status==='error' && needsDetails(op)) {
+        op.status='queued'; delete op.error;
+      }
+    }
+    await persist(state);
+  }
   for (const op of [...state.pending]) {
     if (op.status !== 'queued') continue;
     if (!readyToSend(state,op)) continue;
     const key = `${op.p_entity_kind}:${op.p_entity_id}`;
     if (state.pending.some(other => other !== op && `${other.p_entity_kind}:${other.p_entity_id}` === key
-        && other.status !== 'queued')) continue;
+        && (other.status !== 'queued' || (!readyToSend(state,other) && other.p_expected_version<op.p_expected_version)))) continue;
     try {
       const row = await api.apply(op);
       mergeRows(state, [row]);

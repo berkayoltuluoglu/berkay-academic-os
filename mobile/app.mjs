@@ -1,3 +1,4 @@
+import { reminderUI } from './reminders.mjs';
 import { financeUI, describeRecord } from './finance.mjs';
 import { config } from './config.js';
 import { createBackend } from './api.mjs';
@@ -79,13 +80,13 @@ async function activate(account) {
   catch (error) { showError(error); }
 }
 function showLogin() {
-  window.AcademicSms?.session('');
+  window.AcademicSms?.session(''); reminders.clear();
   generation++; user = null; state = emptyState(); syncing = false;
   $('login-screen').hidden = false; $('workspace').hidden = true;
   $('bottom-nav').hidden = true; $('account-button').hidden = true;
   $('sync-button').hidden = true;
   tab = 'today';
-  resetFinance();
+  resetFinance(); $('task-schedule').close();
   $('list-dialog').close();
   $('toast').hidden = true;
 }
@@ -110,6 +111,7 @@ async function synchronize() {
           if (saved) { saved.status = op.status; saved.error = op.error; }
         }
         mergeRows(disk, Object.values(current.records));
+        disk.detailsReady = current.detailsReady;
         disk.cardsReady = current.cardsReady;
         disk.financeReady = current.financeReady;
         disk.financeCursor = Math.max(disk.financeCursor || 0, current.financeCursor || 0);
@@ -124,7 +126,7 @@ async function synchronize() {
     finally { if (generation === token) {
       syncing = false; render();
       const sendable = state.pending.some(op => op.status === 'queued' && readyToSend(state,op) && !state.pending.some(other =>
-        `${other.p_entity_kind}:${other.p_entity_id}` === `${op.p_entity_kind}:${op.p_entity_id}` && other.status !== 'queued'));
+        `${other.p_entity_kind}:${other.p_entity_id}` === `${op.p_entity_kind}:${op.p_entity_id}` && (other.status !== 'queued' || (!readyToSend(state,other) && other.p_expected_version<op.p_expected_version))));
       if (sendable && !lastError) setTimeout(() => { if (generation === token) void synchronize(); }, 250);
     } }
   };
@@ -169,6 +171,7 @@ function renderConflicts() {
 function render() {
   if (!user) return; renderStatus(); renderConflicts();
   const currentDay = today(), rows = visibleRows(state), tasks = rows.filter(r => r.entity_kind === 'task');
+  reminders.render(rows);
   $('date-label').textContent = formatDay(currentDay, { month: 'long', weekday: 'long' });
   $('page-title').textContent = { today: 'Bugün', tasks: 'Tüm işler', journal: 'Günlük', finance: 'Finans', profile: 'Profil' }[tab];
   const profile = tab === 'profile';
@@ -226,6 +229,30 @@ function render() {
 function totalDuration(activities) {
   return minutesLabel(activities.reduce((sum, r) => sum + (Number(r.payload.minutes) || 0), 0));
 }
+function editSchedule(row) {
+  const dialog=$('task-schedule');
+  $('schedule-title').textContent=row.payload.title;
+  $('schedule-day').value=row.payload.date || '';
+  $('schedule-time').value=row.payload.dueTime?.slice(0,5) || '';
+  $('schedule-error').textContent='';
+  $('schedule-close').onclick=()=>dialog.close();
+  $('schedule-form').onsubmit=async event=>{
+    event.preventDefault();
+    const date=$('schedule-day').value||null, dueTime=$('schedule-time').value||null;
+    try {
+      if (dueTime && !date) throw Error('Saat için önce tarih seç.');
+      await stored(fresh=>{
+        const latest=visibleRows(fresh).find(r=>keyOf(r)===keyOf(row));
+        if (!latest || latest.payload.date!==row.payload.date || latest.payload.dueTime!==row.payload.dueTime)
+          throw Error('Görev değişti. Yeniden aç.');
+        enqueue(fresh,'task',row.entity_id,{...latest.payload,date,dueTime});
+      });
+      dialog.close(); void synchronize();
+    } catch(error) { $('schedule-error').textContent=error.message; }
+  };
+  dialog.showModal();
+}
+
 function taskCard(row, listName, currentDay) {
   const done = row.payload.status === 'Tamamlandı', card = node('article', `task-card${done ? ' done' : ''}`);
   const toggle = iconButton('check', `${row.payload.title}: ${done ? 'yeniden aç' : 'tamamla'}`, async () => {
@@ -236,7 +263,11 @@ function taskCard(row, listName, currentDay) {
     }); void synchronize();
   }, 'check-button');
   toggle.setAttribute('aria-pressed', String(done));
-  const content = node('div', 'task-content'); content.append(node('h3', '', row.payload.title));
+  const content = node('div', 'task-content');
+  card.dataset.taskId = row.entity_id;
+  const heading=node('h3'); heading.setAttribute('aria-label',row.payload.title);
+  heading.append(button(row.payload.title,row.payload.title+': tarih ve saat',()=>editSchedule(row),'task-schedule'));
+  content.append(heading);
   const meta = node('div', 'task-meta');
   if (listName) meta.append(node('span', 'list-name', listName));
   if (row.payload.date) {
@@ -244,6 +275,7 @@ function taskCard(row, listName, currentDay) {
       validDate(row.payload.date) ? formatDay(row.payload.date, row.payload.date.slice(0,4) === currentDay.slice(0,4) ? {} : { year: 'numeric' }) : 'Geçersiz tarih');
     meta.append(date);
   }
+  if (row.payload.date && row.payload.dueTime) meta.append(node('span','',row.payload.dueTime.slice(0,5)));
   if (row.local) meta.append(node('span', '', 'Cihazda'));
   if (meta.childElementCount) content.append(meta);
   const actions = node('div', 'task-actions');
@@ -327,7 +359,7 @@ $('logout-button').addEventListener('click', async () => {
   const accountId = user.id; signingOut = true; generation++; renderStatus();
   try {
     await accountLock(accountId, () => clearAccount(accountId));
-    window.AcademicSms?.session('');
+    window.AcademicSms?.session(''); reminders.clear();
     localStorage.removeItem(hintKey); channel?.postMessage({ logout: accountId });
     // Clear this application's owned session keys even if the network is down.
     // A fresh page then has no in-memory SDK session left.
@@ -348,6 +380,7 @@ channel?.addEventListener('message', async ({ data }) => {
 });
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; $('install-button').hidden = false; });
 $('install-button').addEventListener('click', async () => { if (!installPrompt) return; await installPrompt.prompt(); installPrompt = null; $('install-button').hidden = true; });
+const reminders=reminderUI({$,account:()=>user,navigate,toast});
 const {render:renderFinance, reset:resetFinance, clearFilter} = financeUI({
   $, node, button, change, stored, synchronize, toast, account:() => user, current:() => state
 });

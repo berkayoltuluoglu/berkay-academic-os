@@ -46,6 +46,11 @@ public final class FinanceModuleView {
         return workspace;
     }
 
+    private static String dueLabel(com.fasterxml.jackson.databind.JsonNode card) {
+        return card.has("dueDate") && card.path("debt").asLong() > 0
+            ? " · Son ödeme " + card.path("dueDate").asText() : "";
+    }
+
     private VBox phonePanel(Path profile) {
         var panel = new VBox(12);
         panel.setPadding(new Insets(16));
@@ -81,13 +86,14 @@ public final class FinanceModuleView {
                         boolean tlcard = item.get("bank").asText().equals("Yapı Kredi");
                         if (tlcard) total += cents;
                         list.getItems().add(item.get("date").asText() + " " + item.get("time").asText() + "    "
-                            + item.get("title").asText() + "   ·   " + (tlcard ? "Yapı Kredi TLcard" : "Diğer") + "    " + tl.apply(cents));
+                            + item.get("title").asText() + "   ·   " + (tlcard ? "Yapı Kredi TLcard" : item.path("bank").asText("Diğer"))
+                            + "   ·   " + item.path("category").asText("Diğer") + "    " + tl.apply(cents));
                     }
                     var world = data.get("card_debt:world-" + month.getValue());
                     var combo = data.get("card_debt:combo-" + month.getValue());
                     summary.setWrapText(true);
-                    summary.setText("Worldcard  " + (world == null ? "Girilmedi" : tl.apply(world.get("debt").asLong()))
-                        + "     Bankkart Combo  " + (combo == null ? "Girilmedi" : tl.apply(combo.get("debt").asLong()))
+                    summary.setText("Worldcard  " + (world == null ? "Girilmedi" : tl.apply(world.get("debt").asLong()) + dueLabel(world))
+                        + "     Bankkart Combo  " + (combo == null ? "Girilmedi" : tl.apply(combo.get("debt").asLong()) + dueLabel(combo))
                         + "\nTLcard harcamaları  " + tl.apply(total));
                 });
                 month.setValue(selected != null && months.contains(selected) ? selected : months.first());

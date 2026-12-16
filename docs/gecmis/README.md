@@ -18,6 +18,8 @@ Bugünkü durum [Şimdi](../simdi/README.md), açık iş listesi [Gelecek](../ge
 
 ## 16 Aralık 2026
 
+[Android 0.6.0–1.0.0, testler ve yayın komutları](android-0.6.0-1.0.0.md)
+
 [0.5.0 üç kartlı finans ekranı](android-0.5.0.md)
 
 [0.4.0 Android alt çubuğu ve SMS takibi](android-0.4.0.md)

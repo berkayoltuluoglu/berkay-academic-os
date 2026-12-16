@@ -24,7 +24,7 @@ test('publication excludes development files and updates only the generated shel
     await writeFile(path.join(root, 'mobile', '.env'), 'not-public');
     await writeFile(path.join(root, 'mobile', 'dev-server.mjs'), 'not-public');
     const first = await buildMobile(root);
-    assert.equal(first.files, 16);
+    assert.equal(first.files, 18);
     assert.equal(await readFile(path.join(first.destination, 'vendor/NOTICE.md'), 'utf8'), 'licensed third-party fixture');
     assert.ok(!(await readdir(first.destination)).includes('tests'));
     assert.ok(!(await readdir(first.destination)).includes('.env'));
