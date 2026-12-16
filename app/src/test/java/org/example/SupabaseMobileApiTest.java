@@ -98,8 +98,9 @@ class SupabaseMobileApiTest {
                     String path = request.uri().getPath();
                     if (path.endsWith("/token")) return session("fake-access");
                     if (path.endsWith("/logout")) return new Response(204,JSON.nullNode());
+                    if (path.endsWith("/aos_finance")) return new Response(404, JSON.createObjectNode());
                     if (path.endsWith("/aos_records")) return new Response(200,JSON.createArrayNode());
-                    if (requests.size() == 3) throw new java.net.ConnectException();
+                    if (requests.stream().filter(r -> r.uri().getPath().endsWith("/aos_apply_change")).count() == 1) throw new java.net.ConnectException();
                     var op = body(request);
                     var row = JSON.valueToTree(Map.of("user_id",account,"entity_kind","task_list",
                             "entity_id",op.path("p_entity_id").asText(),"row_version",1,"change_seq",server.size()+1,
@@ -118,7 +119,8 @@ class SupabaseMobileApiTest {
         assertNull(controller.preview());
         controller.poll();
         assertEquals(3,server.size());
-        assertEquals(body(requests.get(2)), body(requests.get(3)));
+        var writes = requests.stream().filter(r -> r.uri().getPath().endsWith("/aos_apply_change")).toList();
+        assertEquals(body(writes.get(0)), body(writes.get(1)));
         String index = Files.readString(root.resolve(MobileSync.FILE));
         for (String secret : List.of("fake-access","test-password","fake-refresh")) assertFalse(index.contains(secret));
         controller.logout();

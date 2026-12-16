@@ -16,6 +16,12 @@ Bugünkü durum [Şimdi](../simdi/README.md), açık iş listesi [Gelecek](../ge
 | [Paketleme geçmişi](paketleme-surum-gecmisi.md) | 1.4.1–1.6.1 döneminin karma teslim/kurulum notları |
 | [1.5.1](surum-1.5.1.md), [1.6.0](surum-1.6.0.md), [1.6.1](surum-1.6.1.md) | Tarihli sürüm notları ve doğrulama kayıtları |
 
+## 16 Aralık 2026
+
+[0.3.0 tek mobil arayüz ve finans eşitlemesi](android-0.3.0.md)
+
+[0.1.1 finans denemesi](android-0.1.1.md) ve [0.2.0 birleşik menü ve güncelleyici](android-0.2.0.md) yerelde derlendi.
+
 ## 12 Aralık 2026
 
 - `23f1aed`: Gradle 9.7.0/JDK 25 başlatma uyumu ve Windows/Linux geliştirme kılavuzu kaynak depoya gönderildi.

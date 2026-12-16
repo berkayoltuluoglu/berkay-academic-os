@@ -35,10 +35,67 @@ public final class FinanceModuleView {
         FinanceStorageService storage = new FinanceStorageService(file);
         scholarships = new ScholarshipModuleView(file.resolveSibling("applications.json"));
         TabPane tabs = new TabPane(new Tab("Finans", root), new Tab("Burs ve başvurular", scholarships.build()));
+        Tab phone = new Tab("Mobil finans");
+        tabs.getTabs().add(phone);
+        phone.setOnSelectionChanged(event -> {
+            if (phone.isSelected()) phone.setContent(phonePanel(file.toAbsolutePath().getParent().getParent().getParent()));
+        });
         tabs.setId("finance-tabs"); tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         workspace.getChildren().setAll(tabs); VBox.setVgrow(tabs, Priority.ALWAYS);
         load(storage);
         return workspace;
+    }
+
+    private VBox phonePanel(Path profile) {
+        var panel = new VBox(12);
+        panel.setPadding(new Insets(16));
+        var month = new ComboBox<String>();
+        var summary = new Label();
+        var list = new ListView<String>();
+        VBox.setVgrow(list, Priority.ALWAYS);
+        var reload = new Button("Eşitlenen kayıtları yenile");
+        var currency = java.text.NumberFormat.getCurrencyInstance(java.util.Locale.forLanguageTag("tr-TR"));
+        java.util.function.LongFunction<String> tl = n -> currency.format(java.math.BigDecimal.valueOf(n, 2));
+        reload.setOnAction(event -> {
+            try {
+                var data = MobileSync.phoneFinance(profile);
+                var bank = data.get("bank:ziraat");
+                var expenses = data.entrySet().stream().filter(e -> e.getKey().startsWith("expense:"))
+                    .map(Map.Entry::getValue).sorted(java.util.Comparator.comparing(
+                        (com.fasterxml.jackson.databind.JsonNode p) -> p.path("date").asText() + p.path("time").asText()).reversed()).toList();
+                var months = new java.util.TreeSet<String>(java.util.Comparator.reverseOrder());
+                months.add(java.time.YearMonth.now(java.time.ZoneId.of("Europe/Istanbul")).toString());
+                expenses.forEach(p -> months.add(p.path("date").asText().substring(0, 7)));
+                var selected = month.getValue();
+                month.setOnAction(null);
+                month.getItems().setAll(months);
+                month.setOnAction(e -> {
+                    if (month.getValue() == null) return;
+                    list.getItems().clear();
+                    long total = 0;
+                    for (var item : expenses) {
+                        if (!item.get("date").asText().startsWith(month.getValue())) continue;
+                        long cents = item.get("cents").asLong();
+                        total += cents;
+                        list.getItems().add(item.get("date").asText() + " " + item.get("time").asText() + "    "
+                            + item.get("title").asText() + "   ·   " + item.get("bank").asText() + "    " + tl.apply(cents));
+                    }
+                    summary.setText("Aylık harcama  " + tl.apply(total) + "     Ziraat bakiyesi  "
+                        + (bank != null && bank.has("balance") ? tl.apply(bank.get("balance").asLong()) : "—")
+                        + "     Kart borcu  " + (bank != null && bank.has("debt") ? tl.apply(bank.get("debt").asLong()) : "—"));
+                });
+                month.setValue(selected != null && months.contains(selected) ? selected : months.first());
+                month.getOnAction().handle(null);
+            } catch (IOException | RuntimeException failure) {
+                summary.setText("Mobil finans kayıtları okunamadı.");
+                list.getItems().clear();
+            }
+        });
+        list.setPlaceholder(new Label("Bu ay kayıt yok. Araçlar → Senkronizasyon → Mobil üzerinden eşitleyebilirsin."));
+        panel.getChildren().addAll(new Label("Telefondan eşitlenen kayıtlar · Masaüstü defterine ayrıca işlenmez."),
+            new javafx.scene.layout.HBox(12, month, reload), summary, list);
+        reload.fire();
+        return panel;
     }
 
     private void load(FinanceStorageService storage) {

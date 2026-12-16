@@ -1,30 +1,33 @@
 # Android APK ve GitHub üzerinden güncelleme kararı — 12 Aralık 2026
 
-Kullanıcının tercih ettiği sonraki dağıtım biçimi APK'dır. Amaç uygulama içindeki
-Güncellemeleri kontrol et / İndir ve güncelle düğmeleriyle yalnızca GitHub Releases
-üzerinden sürüm dağıtmak; ek bir güncelleme hizmetine veya Play Store'a ihtiyaç duymamaktır.
-Bu bölüm uygulama planıdır; Android projesi, APK ve güncelleyici henüz uygulanmadı.
+16 Aralık 2026. [0.2.0 yerel denemesi](../gecmis/android-0.2.0.md) ile sürüm kontrolü eklendi.
+0.1.1 üzerine ilk yükleme elle yapılır. 0.3.0 ile sonraki güncelleme için Profil → Sürüm → Güncellemeleri kontrol et kullanılır.
 
-- Mevcut mobil arayüz APK içine paketlenecek. Capacitor adaydır; güncelleme kontrolü,
-  indirme ve Android kurulumuna geçiş uygulamanın kendi Android kodunda yapılacak.
-- Güncelleyici yalnızca bu herkese açık deponun Android yayınlarını sorgulayacak;
-  ürün içine GitHub tokenı konulmayacak. Sürüm ve yayın notları indirmeden önce gösterilecek.
-- Yayındaki sürüm bilgisi ile kurulu versionCode karşılaştırılacak. İndirilen APK'nın
-  SHA-256 değeri, uygulama kimliği, sürümü ve imzalama sertifikası kuruluma geçmeden doğrulanacak.
-  Tüm güncellemeler aynı uygulama kimliği ve korunup yedeklenen imzalama anahtarıyla üretilecek.
-- Gerekli kaynak izni kullanıcıya açıklanacak ve Android'in kurulum/onay ekranı açılacak.
-  Sessiz kurulum veya yeni sürüm için uygulamayı kaldırma gereksinimi tasarlanmayacak.
-- Android yayınları ayrı bir etiket/varlık sözleşmesiyle seçilecek. Mevcut Windows
-  güncelleyicisi releases/latest kullandığından Android yayını deponun latest sürümü
-  yapılmayacak; Android istemcisi uygun yayınları listeleyip kendi kanalını seçecek.
-  Kanal ayrımı her iki güncelleyici açısından doğrulanmadan APK yayını yapılmayacak.
-- Supabase hesap ve veri eşitleme için kalacak; APK güncelleme dağıtımına katılmayacak.
-  Masaüstü veri bağlantısı ve telefon hatırlatmaları ayrıca uygulanacak.
+## Android yayın sözleşmesi
 
-Bu kararı kaydetmek veya kaynakları push etmek Release/tag oluşturmaz ve yeni bir
-masaüstü ya da mobil paket yayımlamaz.
+- GitHub Releases üzerinde yalnızca yayımlanmış ön sürümler taranır. Etiket android- ve ardından sayısal versionCode içerir. Windows için latest korunur.
+- Örneğin bir sonraki sürüm için versionCode 4, versionName 0.3.0-preview, etiket android-4 ve tek APK dosyası AcademicOS-0.3.0-preview.apk olabilir. Bu bir örnektir. Sürüm notları yayın açıklamasında gösterilir.
+- Aynı uygulama kimliği ve aynı imza gereklidir. Yerel deneme anahtarını içeren android/build/preview.jks dosyasını koru. Git’e veya yayın varlıklarına ekleme.
+- İstemci GitHub API digest alanındaki SHA-256 değerini, paket kimliğini, sürüm adını, kodunu ve sertifikayı doğrular. Kurulum Android onayı gerektirir. Supabase bu akışın dışındadır.
+- Cihazda kaynak izni reddini, kurulum iptalini, başarılı güncellemeyi ve yerel kayıtların korunmasını doğrula. Yayın için ayrı kullanıcı talimatı gerekir.
 
-Kaynaklar:
+## Banka SMS’lerinden yerel harcama takibi
+
+**AOS-021 · 16 Aralık 2026** Kullanıcı Ziraat Bankası’nı yalnızca hesap ve borç takibi için kullanıyor. Bakiye ve kart borcu elle girilir. Ziraat alışveriş SMS’i takip edilmez. Yapı Kredi için yalnızca YAPIKREDI başlıklı, örneği doğrulanan TLCard alışveriş biçimi desteklenir. Ekstre bildirimi harcama oluşturmaz.
+
+### Cihaz kabulü
+
+0.1.1 paketinde SMS izni ve otomatik alıcı yok. Kurulumu, elle yapıştırılan mesajın önizlemesini, iptali ve onay sonrası tekrar kontrolünü dene. Yapıştırılan mesajın göndericisi doğrulanamaz.
+
+### Gelecekte otomatik alım için kabul
+
+- Android kurulumundan sonra SMS izninin verilebildiğini kontrol et. İzin reddedildiğinde, kaldırıldığında veya takip kapatıldığında yeni kayıt oluşmamalı. Android’in [RECEIVE_SMS](https://developer.android.com/reference/android/Manifest.permission#RECEIVE_SMS) izni kısıtlıdır. Elle giriş otomatik alım testinin yerine geçmez.
+- Bilgisayar ve mobil internet kapalı, SMS alımı açıkken uygulama arayüzünü kapat. Yeni alışveriş tek bekleyen kayıt oluşturmalı. Aynı mesajın tekrar teslimi ikinci kayıt üretmemeli. Aynı firmada aynı tutarlı ayrı işlemler korunmalı.
+- Firma ve tutarı düzenle, onayla, firma toplamını kontrol et ve sil. Ekstre, doğrulama, iade ve reddedilen işlemler harcama oluşturmamalı. Ziraat tutarları bağımsız kalmalı.
+- Yeniden açılışta kayıtlar korunmalı. Ham mesaj, kart bilgileri ve kodlar kaydedilmemeli. Onaylanan işlem alanları hesaba eşitlenir. Ham SMS ve kart bilgileri Supabase kuyruğuna aktarılmaz.
+
+## APK yayın kaynakları
+
 - https://docs.github.com/en/rest/releases/assets
 - https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()
 - https://developer.android.com/studio/publish/app-signing

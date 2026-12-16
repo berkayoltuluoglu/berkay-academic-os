@@ -45,7 +45,7 @@ export function uuid() {
 }
 export function mergeRows(state, rows) {
   for (const row of rows) {
-    if (!['task', 'task_list', 'activity'].includes(row.entity_kind) || !row.entity_id
+    if (!['task', 'task_list', 'activity', 'expense', 'bank'].includes(row.entity_kind) || !row.entity_id
         || !Number.isSafeInteger(row.row_version) || row.row_version < 1
         || !Number.isSafeInteger(row.change_seq) || row.change_seq < 1)
       throw new Error('Sunucudan geçersiz bir kayıt geldi. Eşitleme durduruldu.');
@@ -93,6 +93,7 @@ export async function syncPass(state, api, persist) {
   let transportError = null;
   for (const op of [...state.pending]) {
     if (op.status !== 'queued') continue;
+    if (['expense','bank'].includes(op.p_entity_kind) && !state.financeReady) continue;
     const key = `${op.p_entity_kind}:${op.p_entity_id}`;
     if (state.pending.some(other => other !== op && `${other.p_entity_kind}:${other.p_entity_id}` === key
         && other.status !== 'queued')) continue;
@@ -130,6 +131,24 @@ export async function syncPass(state, api, persist) {
       if (cursor <= state.cursor) throw new Error('Eşitleme sırası ilerlemedi.');
       state.cursor = cursor; await persist(state);
       if (rows.length < 200) break;
+    }
+    if (api.pullFinance) {
+      try {
+        for (let page = 0; page < 100; page++) {
+          const rows = await api.pullFinance(state.financeCursor || 0);
+          state.financeReady = true;
+          if (!rows.length) break;
+          mergeRows(state, rows);
+          const next = Math.max(...rows.map(row => row.change_seq));
+          if (next <= (state.financeCursor || 0)) throw new Error('Finans sırası ilerlemedi.');
+          state.financeCursor = next;
+          await persist(state);
+          if (rows.length < 200) break;
+        }
+      } catch (error) {
+        if (!['PGRST205','42P01'].includes(error.code)) throw error;
+        state.financeReady = false;
+      }
     }
     state.syncedAt = new Date().toISOString(); await persist(state);
   }

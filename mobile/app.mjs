@@ -1,3 +1,4 @@
+import { financeUI, describeRecord } from './finance.mjs';
 import { config } from './config.js';
 import { createBackend } from './api.mjs';
 import { copy, emptyState, enqueue, keyOf, mergeRows, minutesLabel, parseActivity, resolveConflict,
@@ -82,6 +83,7 @@ function showLogin() {
   $('bottom-nav').hidden = true; $('account-button').hidden = true;
   $('sync-button').hidden = true;
   tab = 'today';
+  resetFinance();
   $('list-dialog').close();
   $('toast').hidden = true;
 }
@@ -106,6 +108,8 @@ async function synchronize() {
           if (saved) { saved.status = op.status; saved.error = op.error; }
         }
         mergeRows(disk, Object.values(current.records));
+        disk.financeReady = current.financeReady;
+        disk.financeCursor = Math.max(disk.financeCursor || 0, current.financeCursor || 0);
         disk.cursor = Math.max(disk.cursor, current.cursor); disk.syncedAt = current.syncedAt || disk.syncedAt;
         await saveAccount(account.id, disk); checkpoint = copy(current);
         state = disk; render(); channel?.postMessage({ userId: account.id });
@@ -116,7 +120,7 @@ async function synchronize() {
       ? 'Oturum süresi doldu.' : 'Eşitlenemedi.'; }
     finally { if (generation === token) {
       syncing = false; render();
-      const sendable = state.pending.some(op => op.status === 'queued' && !state.pending.some(other =>
+      const sendable = state.pending.some(op => op.status === 'queued' && (state.financeReady || !['expense','bank'].includes(op.p_entity_kind)) && !state.pending.some(other =>
         `${other.p_entity_kind}:${other.p_entity_id}` === `${op.p_entity_kind}:${op.p_entity_id}` && other.status !== 'queued'));
       if (sendable && !lastError) setTimeout(() => { if (generation === token) void synchronize(); }, 250);
     } }
@@ -144,10 +148,10 @@ function renderConflicts() {
     const card = node('div', 'conflict-card');
     card.append(node('strong', '', op.status === 'conflict' ? 'Bu kayıt iki cihazda değişmiş.' : 'Bir kayıt gönderilemedi.'));
     const last = state.pending.filter(p => `${p.p_entity_kind}:${p.p_entity_id}` === key).at(-1);
-    card.append(node('p', '', `Cihazdaki: ${last.p_is_deleted ? 'Silinmiş' : last.p_payload.title || last.p_payload.name || 'Kayıt'}`));
+    card.append(node('p', '', `Cihazdaki: ${last.p_is_deleted ? 'Silinmiş' : describeRecord(last.p_payload)}`));
     if (op.status === 'conflict') {
       const remote = state.records[key];
-      card.append(node('p', 'small', `Sunucudaki: ${!remote || remote.is_deleted ? 'Silinmiş' : remote.payload.title || remote.payload.name || 'Kayıt'}`));
+      card.append(node('p', 'small', `Sunucudaki: ${!remote || remote.is_deleted ? 'Silinmiş' : describeRecord(remote.payload)}`));
       for (const [choice, text] of [['remote', 'Sunucudakini kullan'], ['local', 'Cihazdakini kaydet']]) {
         const control = button(text, '', () => stored(fresh => resolveConflict(fresh, key, choice)).then(synchronize));
         control.disabled = syncing; card.append(control);
@@ -163,17 +167,19 @@ function render() {
   if (!user) return; renderStatus(); renderConflicts();
   const currentDay = today(), rows = visibleRows(state), tasks = rows.filter(r => r.entity_kind === 'task');
   $('date-label').textContent = formatDay(currentDay, { month: 'long', weekday: 'long' });
-  $('page-title').textContent = { today: 'Bugün', tasks: 'Tüm işler', journal: 'Günlük', profile: 'Profil' }[tab];
+  $('page-title').textContent = { today: 'Bugün', tasks: 'Tüm işler', journal: 'Günlük', finance: 'Finans', profile: 'Profil' }[tab];
   const profile = tab === 'profile';
   $('account-button').hidden = $('sync-button').hidden = profile;
-  $('date-label').hidden = $('open-count').hidden = $('tasks-section').hidden = tab === 'journal' || profile;
+  $('date-label').hidden = $('open-count').hidden = $('tasks-section').hidden = tab === 'journal' || profile || tab === 'finance';
   $('journal-picker').hidden = $('journal-summary').hidden = tab !== 'journal';
   $('journal-section').hidden = tab !== 'journal';
   $('profile-section').hidden = !profile;
+  $('finance-section').hidden = tab !== 'finance';
   document.querySelectorAll('[data-tab]').forEach(button => {
     button.classList.toggle('active', button.dataset.tab === tab);
     if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
   });
+  if (tab === 'finance') { renderFinance(rows); return; }
   if (profile) {
     $('profile-done').textContent = tasks.filter(r => r.payload.status === 'Tamamlandı').length;
     $('profile-time').textContent = totalDuration(rows.filter(r => r.entity_kind === 'activity'));
@@ -337,6 +343,10 @@ channel?.addEventListener('message', async ({ data }) => {
 });
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; $('install-button').hidden = false; });
 $('install-button').addEventListener('click', async () => { if (!installPrompt) return; await installPrompt.prompt(); installPrompt = null; $('install-button').hidden = true; });
+const {render:renderFinance, reset:resetFinance, clearFilter} = financeUI({
+  $, node, button, change, stored, synchronize, toast, account:() => user, current:() => state
+});
+$('finance-month').onchange = $('finance-filter').onclick = () => { clearFilter(); render(); };
 backend.client.auth.onAuthStateChange((event, session) => {
   setTimeout(() => {
     if (signingOut) return;
@@ -344,7 +354,7 @@ backend.client.auth.onAuthStateChange((event, session) => {
     else if (event === 'SIGNED_OUT') showLogin();
   }, 0);
 });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (!window.AcademicAndroid && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 try {
   if (!navigator.onLine) {
     const hint = JSON.parse(localStorage.getItem(hintKey) || 'null');

@@ -85,3 +85,33 @@ test('failed local persistence does not advance the saved delta cursor', async (
 test('malformed server sequence values stop sync instead of losing precision', () => {
   assert.throws(() => mergeRows(emptyState(), [row('a', 1, Number.MAX_SAFE_INTEGER + 1)]));
 });
+
+import { cents, parseSms } from '../finance.mjs';
+test('finance only extracts approved fields and uses integer kuruş', () => {
+  const body = "0000 ile biten TLCard kartiniz ile 30.11.2026 23:58 tarihinde ORNEK MARKET firmasindan 1.234,50 TL islem yapilmistir. Harcamaniza ait dijital slibinize World Mobil, Yapi Kredi Mobil veya Internet Subesi'nden ulasabilirsiniz. B001";
+  assert.deepEqual(parseSms(body), {title:'ORNEK MARKET',bank:'Yapı Kredi',date:'2026-11-30',time:'23:58',cents:123450});
+  assert.throws(() => parseSms(body.replace('30.11','31.11')));
+  assert.throws(() => parseSms('Kredi kartinizin donem borcu 500,00TL'));
+  assert.equal(cents('0,01'),1);
+  assert.equal(cents('-10,25',true),-1025);
+  assert.throws(() => cents('12.34'));
+});
+test('unavailable finance table keeps expenses queued without blocking task sync', async () => {
+  const s = emptyState();
+  enqueue(s, 'expense','market',{cents:123},false,'first');
+  enqueue(s, 'task','task1',{title:'x'},false,'second');
+  const api = {apply:async op => {
+    assert.equal(op.p_entity_kind,'task');
+    return row('task1',1,1);
+  }, pull:async()=>[], pullFinance:async()=>{throw {code:'PGRST205'};}};
+  await syncPass(s,api,async()=>{});
+  assert.equal(s.financeReady,false);
+  assert.deepEqual(s.pending.map(p=>p.p_operation_id),['first']);
+  api.pullFinance = async()=>[];
+  await syncPass(s,api,async()=>{});
+  assert.equal(s.financeReady,true);
+  api.apply = async op => ({...row('market',1,2),entity_kind:'expense',payload:op.p_payload});
+  await syncPass(s,api,async()=>{});
+  assert.equal(s.pending.length,0);
+  assert.equal(s.records['expense:market'].payload.cents,123);
+});

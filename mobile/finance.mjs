@@ -1,0 +1,161 @@
+import { today, validDate, uuid, enqueue } from './core.mjs';
+
+export function cents(value, negative = false) {
+  const text = value.trim();
+  if (!/^-?(?:\d{1,10}|\d{1,3}(?:\.\d{3}){1,3})(?:,\d{1,2})?$/.test(text)
+      || (!negative && text.startsWith('-'))) throw Error('Tutarı 1.249,90 biçiminde gir.');
+  const [whole, fraction = ''] = text.replaceAll('.', '').replace('-', '').split(',');
+  const amount = Number(whole + fraction.padEnd(2,'0'));
+  if (amount > 999999999999) throw Error('Tutar çok büyük.');
+  return text.startsWith('-') ? -amount : amount;
+}
+
+export function parseSms(body) {
+  const match = /^\d{4} ile biten TLCard kartiniz ile (\d{2})\.(\d{2})\.(\d{4}) ([01]\d:[0-5]\d|2[0-3]:[0-5]\d) tarihinde (.{1,90}) firmasindan ([\d.]{1,13},\d{2}) TL islem yapilmistir\. Harcamaniza ait dijital slibinize World Mobil, Yapi Kredi Mobil veya Internet Subesi'nden ulasabilirsiniz\. B001$/.exec(body.trim());
+  if (!match) throw Error('Yapı Kredi TLCard alışveriş mesajı tanınamadı.');
+  const [,d,m,y,time,title,value] = match, date = [y,m,d].join('-');
+  if (!validDate(date) || !title.trim() || !cents(value)) throw Error('İşlem bilgileri geçersiz.');
+  return { title:title.trim(), bank:'Yapı Kredi', date, time, cents:cents(value) };
+}
+
+const money = n => n == null ? '—' : (n / 100).toLocaleString('tr-TR', {style:'currency', currency:'TRY'});
+const input = n => n == null ? '' : (n / 100).toFixed(2).replace('.',',');
+const localTime = () => new Date().toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit'});
+
+export function describeRecord(payload) {
+  if ('balance' in payload || 'debt' in payload)
+    return 'Ziraat · Bakiye ' + money(payload.balance) + ' · Borç ' + money(payload.debt);
+  if ('cents' in payload) return [payload.title, money(payload.cents), payload.bank, payload.date, payload.time].join(' · ');
+  return payload.title || payload.name || 'Kayıt';
+}
+
+export function financeUI({$, node, button, change, stored, synchronize, toast, account, current}) {
+  const dialog = $('finance-dialog'), fields = $('finance-fields'), android = window.AcademicAndroid;
+  let merchant = '', bank, save;
+  const month = $('finance-month');
+  function reset() {
+    dialog.close(); fields.replaceChildren(); $('expenses').replaceChildren();
+    month.value = today().slice(0,7); merchant = ''; bank = null; save = null;
+  }
+  reset();
+  if (android) {
+    $('version-button').hidden = false;
+    $('version-button').textContent = 'Sürüm ' + android.version() + ' · Güncellemeleri kontrol et';
+    $('version-button').onclick = () => android.checkUpdates();
+  }
+
+  function field(key, label, value = '', type = 'text') {
+    const wrap = node('label','',label);
+    const control = node(type === 'select' || type === 'textarea' ? type : 'input');
+    if (type === 'select') {
+      for (const name of ['Yapı Kredi','Diğer']) control.append(node('option','',name));
+    } else if (type === 'textarea') { control.rows = 5; control.maxLength = 1200; }
+    else control.type = type;
+    control.name = key; control.value = value; control.autocomplete = 'off';
+    wrap.append(control); fields.append(wrap);
+    return control;
+  }
+
+  function form(title, action, submit) {
+    $('finance-heading').textContent = title;
+    $('finance-error').textContent = '';
+    $('finance-save').textContent = action;
+    fields.replaceChildren(); save = submit;
+    if (!dialog.open) dialog.showModal();
+  }
+  $('finance-close').onclick = () => dialog.close();
+  dialog.onclose = () => { fields.replaceChildren(); save = null; };
+  $('finance-form').onsubmit = async e => {
+    e.preventDefault();
+    const action = save;
+    $('finance-save').disabled = true;
+    try {
+      await action(Object.fromEntries(new FormData(e.target)));
+      if (action === save) dialog.close();
+    } catch (error) { $('finance-error').textContent = error.message; }
+    finally { $('finance-save').disabled = false; }
+  };
+
+  function expense(data = {}, id = uuid(), imported = false) {
+    form(imported ? 'Alışverişi incele' : 'Harcama', imported ? 'Onayla' : 'Kaydet', async values => {
+      const amount = cents(values.amount), title = values.title.trim();
+      if (!title || amount <= 0 || !validDate(values.date) || !values.time) throw Error('Firma, pozitif tutar, tarih ve saat gerekli.');
+      const payload = {title, bank:values.bank, cents:amount, date:values.date, time:values.time};
+      if (imported && known(current(), 'expense', id)) throw Error('Bu mesaj daha önce işlendi.');
+      await change('expense', id, payload);
+      month.value = values.date.slice(0,7); merchant = ''; month.dispatchEvent(new Event('change'));
+    });
+    field('title','Firma',data.title).maxLength = 90;
+    field('amount','Tutar (TL)',input(data.cents)).placeholder = '0,00';
+    field('bank','Banka',data.bank || 'Yapı Kredi','select');
+    field('date','İşlem tarihi',data.date || today(),'date');
+    field('time','Saat',data.time || localTime(),'time');
+  }
+  $('expense-new').onclick = () => expense();
+  $('sms-open').onclick = () => {
+    form('Yapı Kredi', 'İncele', async ({message}) => {
+      const data = parseSms(message);
+      const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(message.trim()));
+      const id = 'sms-' + Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2,'0')).join('');
+      if (dialog.open) expense(data, id, true);
+    });
+    field('message','TLCard alışveriş mesajı','','textarea');
+    fields.append(node('p','small muted','Yalnızca onayladığın işlem bilgileri eşitlenir. Mesaj metni saklanmaz.'));
+  };
+  $('bank-edit').onclick = () => {
+    form('Ziraat Bankası','Kaydet',async values => {
+      const payload = {};
+      if (values.balance.trim()) payload.balance = cents(values.balance,true);
+      if (values.debt.trim()) payload.debt = cents(values.debt);
+      if (Object.keys(payload).length) await change('bank','ziraat',payload);
+      else if (bank && confirm('Bakiye ve borç silinsin mi?')) await change('bank','ziraat',{},true);
+    });
+    field('balance','Hesap bakiyesi (TL)',input(bank?.balance));
+    field('debt','Kart borcu (TL)',input(bank?.debt));
+    fields.append(node('p','small muted','Boş bıraktığın alan silinir. Bu tutarlar aylık harcamaya eklenmez.'));
+  };
+  const known = (s,kind,id) => s.records[kind + ':' + id] || s.pending.some(op => op.p_entity_kind === kind && op.p_entity_id === id);
+  $('legacy-import').onclick = async () => {
+    const user = account();
+    if (!confirm('Eski APK’daki onaylı harcamalar ve Ziraat tutarları ' + user.email + ' hesabına aktarılsın mı? Mevcut Ziraat kaydı korunur.')) return;
+    try {
+      const data = JSON.parse(android.legacy(user.id));
+      if (!data) throw Error('Kayıtlar okunamadı veya başka bir hesaba bağlı.');
+      await stored(s => {
+        for (const {id,...item} of data.expenses) if (!known(s,'expense',id)) enqueue(s,'expense',id,item);
+        if (Object.keys(data.bank).length && !known(s,'bank','ziraat')) enqueue(s,'bank','ziraat',data.bank);
+        s.imported = true;
+      });
+      toast('Aktarım tamamlandı.'); void synchronize();
+    } catch (error) { toast(error.message); }
+  };
+
+  function render(rows) {
+    const state = current();
+    const expenses = rows.filter(r => r.entity_kind === 'expense' && r.payload.date.startsWith(month.value)
+      && (!merchant || merchant === r.payload.title.toLocaleUpperCase('tr')))
+      .sort((a,b) => (b.payload.date+b.payload.time).localeCompare(a.payload.date+a.payload.time));
+    bank = rows.find(r => r.entity_kind === 'bank')?.payload;
+    $('bank-balance').textContent = money(bank?.balance);
+    $('bank-debt').textContent = money(bank?.debt);
+    $('finance-total').textContent = money(expenses.reduce((sum,r) => sum+r.payload.cents,0));
+    $('finance-status').textContent = state.financeReady === false ? 'Finans eşitlemesi henüz kurulmadı. Kayıtlar bu cihazda bekliyor.'
+      : state.pending.some(op => ['bank','expense'].includes(op.p_entity_kind)) ? 'Eşitleme bekleniyor' : 'Onaylanan harcamalar · TL';
+    $('legacy-import').hidden = !android || state.imported || !android.hasLegacy();
+    $('finance-filter').hidden = !merchant;
+    $('finance-filter').textContent = merchant + ' ×';
+    const list = $('expenses'); list.replaceChildren();
+    if (!expenses.length) list.append(node('p','small muted','Bu ay için harcama yok.'));
+    for (const {entity_id:id,payload:p} of expenses) {
+      const card = node('div','profile-card'), line = node('div','money-row'), actions = node('div','money-row');
+      line.append(button(p.title, 'Filtrele ' + p.title, () => { merchant = p.title.toLocaleUpperCase('tr'); render(rows); }),
+        node('strong','',money(p.cents)));
+      actions.append(button('Düzenle','', () => expense(p,id)),button('Sil','',async () => {
+        if (confirm('Bu harcama silinsin mi?')) await change('expense',id,{},true);
+      }));
+      card.append(line,node('p','small muted',p.bank + ' · ' + p.date.split('-').reverse().join('.') + ' ' + p.time),actions);
+      list.append(card);
+    }
+  }
+  return {render, reset, clearFilter:() => { merchant = ''; }};
+}

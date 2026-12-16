@@ -4,6 +4,15 @@ Depo kökündeki `supabase/` klasörü ilk veritabanı altyapısını kurar. İl
 Telefon push bildirimi henüz uygulanmadı.
 Bu dosyalarda proje URL'si, API anahtarı veya kullanıcı verisi bulunmaz.
 
+## Mobil finans kurulumu
+
+İlk şemanın kurulu olduğu projede SQL Editor üzerinden
+[finans geçişini](../../supabase/migrations/20261216130000_mobile_finance.sql) bir kez çalıştır.
+İlk şemayı tekrar çalıştırma. Yeni projede önce aşağıdaki başlangıç kurulumunu tamamla.
+`aos_finance` tablosunda kullanıcıya özel expense ve bank satırları bulunur.
+`aos_apply_finance` aynı işlem kimliğini tekrar uygulamaz. Tutarlar tam sayı kuruştur.
+Görevlerden ayrı değişiklik sırası izlenir. Ham SMS metni ve kart numarası gönderilmez.
+
 ## Panelde yapılacaklar
 
 1. Doğru Supabase projesinde SQL Editor → New query aç.

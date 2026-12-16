@@ -37,6 +37,25 @@ test('Academic OS Supabase migration and access rules', { timeout: 60000 }, asyn
     `);
     const migration = await readFile(new URL('../migrations/20261212090000_initial_sync.sql', import.meta.url), 'utf8');
     await db.exec(migration);
+    await db.exec(await readFile(new URL('../migrations/20261216130000_mobile_finance.sql', import.meta.url), 'utf8'));
+    await t.test('finance is private, versioned, idempotent and excludes raw messages', async () => {
+      const id = randomUUID();
+      const expense = { title: 'Market', bank: 'Diğer', date: '2026-12-16', time: '14:00', cents: 2295 };
+      const save = (body, op = randomUUID(), kind = 'expense', key = 'one') => db.query(
+        'select public.aos_apply_finance($1,$2,$3::jsonb,0,$4,false) as r',
+        [kind, key, JSON.stringify(body), op]).then(r => r.rows[0].r);
+      await asRole('authenticated', userA, async () => {
+        const first = await save(expense,id);
+        assert.deepEqual(await save(expense,id),first);
+        await rejectsCode(() => save(expense),'40001');
+        await rejectsCode(() => save({...expense, sms:'raw'}),'22023');
+        await rejectsCode(() => save({...expense, cents:0.5}),'22023');
+        assert.equal((await save({balance:-50,debt:0},randomUUID(),'bank','ziraat')).payload.balance,-50);
+        await rejectsCode(() => db.query('delete from public.aos_finance'),'42501');
+      });
+      await asRole('authenticated',userB, async () =>
+        assert.equal((await db.query('select * from public.aos_finance')).rows.length,0));
+    });
 
     await t.test('migration installs and read-only verification SQL runs', async () => {
       const checks = await db.exec(await readFile(new URL('../verify.sql', import.meta.url), 'utf8'));

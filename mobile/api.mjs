@@ -9,18 +9,21 @@ export function createBackend() {
     const { data, error } = await timed(request);
     if (error) throw error; return data;
   };
+  const finance = kind => ['expense','bank'].includes(kind);
   return {
     client,
     api: {
       apply: op => {
         const { status, error, ...args } = op;
-        return unwrap(client.rpc('aos_apply_change', args));
+        return unwrap(client.rpc(finance(op.p_entity_kind) ? 'aos_apply_finance' : 'aos_apply_change', args));
       },
       get: async (kind, id) => {
-        const rows = await unwrap(client.from('aos_records').select('*')
+        const rows = await unwrap(client.from(finance(kind) ? 'aos_finance' : 'aos_records').select('*')
           .eq('entity_kind', kind).eq('entity_id', id).limit(1));
         return rows[0] || null;
       },
+      pullFinance: cursor => unwrap(client.from('aos_finance').select('*')
+        .gt('change_seq', cursor).order('change_seq', { ascending: true }).limit(200)),
       pull: cursor => unwrap(client.from('aos_records').select('*')
         .gt('change_seq', cursor).order('change_seq', { ascending: true }).limit(200)),
     },

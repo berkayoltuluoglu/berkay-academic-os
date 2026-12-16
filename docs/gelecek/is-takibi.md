@@ -1,6 +1,6 @@
 # Açık işler ve fikirler
 
-Son düzenleme: **15 Aralık 2026**. Bu dosya güncel iş takibinin tek başlangıcıdır.
+Son düzenleme: **16 Aralık 2026**. Bu dosya güncel iş takibinin tek başlangıcıdır.
 Eski ayrıntılar [23 Kasım günlüğünde](../gecmis/kararlar-2026-11-23.md) ve
 [13 Kasım listesindedir](../gecmis/kalan-isler-2026-11-13.md). Eski notun varlığı
 bir özelliğin hâlâ eksik veya bugün yeniden doğrulanmış olduğu anlamına gelmez.
@@ -9,8 +9,10 @@ bir özelliğin hâlâ eksik veya bugün yeniden doğrulanmış olduğu anlamın
 
 | ID | Durum | Kapsam ve kabul |
 | --- | --- | --- |
-| AOS-019 | Öncelik PWA | Görev, liste, faaliyet ve Profil ekranları için [Pages yayını](../simdi/mobil.md) ve gerçek telefonda kurulum kabulü öncelikli. Ders, ödev ve sınav kapsamı açık. [APK ve GitHub güncelleyicisi](android-apk.md) sonraki aşamada. |
-| AOS-021 | Planlandı, iki banka seçildi | [Banka SMS’lerinden telefonda harcama takibi](android-apk.md#banka-smslerinden-yerel-harcama-takibi). İlk sürümde Ziraat Bankası ve Yapı Kredi için firma ve tutar otomatik görünmeli. Mesaj ve işlem bilgileri telefonda kalmalı. Her banka için mesaj biçimi, izin, çevrimdışı kullanım ve tekrarlı teslim ayrı sınanacak. |
+| AOS-023 | Kaynak hazır | Supabase finans geçişi ve masaüstü Mobil finans sekmesinde gerçek hesap kabulü bekliyor. |
+| AOS-022 | Sıradaki finans işi | Kullanıcının paylaşacağı ekstreleri incele, kayıtlarla karşılaştır ve tekrarsız aktarım için önizleme hazırla. |
+| AOS-019 | [0.3.0 yerel APK](../gecmis/android-0.3.0.md), finans tablosu kurulumu ve birleşik arayüz cihaz kabulü açık | Görev, liste, faaliyet ve Profil ekranları için [Pages yayını](../simdi/mobil.md) ve gerçek telefonda kurulum kabulü bekliyor. Ders, ödev ve sınav kapsamı açık. [GitHub güncelleyicisi](android-apk.md) için gerçek yükseltme bekleniyor. |
+| AOS-021 | [Deneme APK’sı hazır](../gecmis/android-0.1.1.md), öncelikli | Play Protect ilk kurulumu engelledi. SMS izni olmayan pakette elle yapıştırma ve tekrar kontrolü cihazda denenecek. Otomatik alım açık iş. Ziraat yalnızca hesap bakiyesi ve borç takibi için kullanılacak. |
 | AOS-020 | Yapılacak | Kullanıcının seçtiği günlük hatırlatma ve görev uyarıları. Saat, sıklık ve sessiz saatler henüz seçilmedi. Önce telefonda yerel zamanlama; cihazlar arası değişiklikler için gerekirse sunucu bildirimi ayrıca tasarlanacak. Gerçek cihazda kapalı arayüz, yeniden başlatma, izin ve iptal/erteleme akışları denenmeli. |
 | AOS-014 | Kaynakta hazır, cihaz kabulü bekliyor | [Masaüstü ve PWA](../simdi/mobil.md#masaüstüyle-eşitleme) görev, liste ve elle girilmiş faaliyetleri eşitliyor. Gerçek cihazlarda iki yönlü değişiklik, çevrimdışı kullanım ve çakışma seçimi kontrol edilecek. Ders/ödev/sınav/haftalık plan ve odak günlüğü ayrı kapsam. |
 

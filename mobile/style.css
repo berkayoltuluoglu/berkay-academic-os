@@ -205,3 +205,17 @@ dialog::backdrop { background: #142e2759; backdrop-filter: blur(4px) }
 }
 @keyframes pulse { to { opacity: .25 } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+
+#finance-section, #expenses, #finance-fields, #finance-fields label { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
+#finance-fields label { gap:5px; font-size:14px; font-weight:600 }
+#finance-fields select { padding:12px; background:white; border:1px solid #d6dfd8; border-radius:16px }
+.money-row { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.money-row > button:not(.text-button) { flex:1; min-width:0 }
+.finance-summary { background:var(--pine); color:white; display:grid; gap:12px }
+.finance-summary input { padding:7px; max-width:56%; color:var(--pine); border-radius:10px }
+#finance-total { font-size:clamp(22px,7vw,34px); overflow-wrap:anywhere }
+#expenses .text-button { overflow-wrap:anywhere; text-align:left; min-width:0; white-space:normal }
+#expenses strong { flex-shrink:0 }
+#finance-form .primary { width:100% }
+#finance-section dd { overflow-wrap:anywhere }
+.bottom-nav button { padding-inline:1px; min-width:0 }

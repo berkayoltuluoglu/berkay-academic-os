@@ -4,6 +4,19 @@ Bu klasör Supabase'e bağlanan, ana ekrana kurulabilir bir PWA'dır. Derleme ad
 ve uygulamayı çalıştırmak için Node/npm kurulumu gerektirmez. Statik dosyalarla
 çalışır; Supabase istemcisi 2.120.0 yerel olarak paketlenmiştir.
 
+## Finans ve Android
+
+0.3.0 kaynak sürümünde Bugün, Tüm işler, Günlük, Finans ve Profil aynı arayüzdedir.
+APK güncellemelerini Profil → Sürüm üzerinden kontrol et. Eski telefondaki kayıtları
+doğru hesapla giriş yaptıktan sonra Finans → Eski APK kayıtlarını aktar ile al.
+Yalnızca onaylanan harcamalar, bakiye ve borç aktarılır. Mevcut Ziraat kaydı korunur.
+Yeni telefonda ve tarayıcıda aynı hesap kullanılmalıdır. İlk giriş internet gerektirir.
+
+[Finans tablosu](supabase.md) kurulmadan mobil finans işlemleri yerel kuyrukta kalır.
+Eşitleme tamamlanana kadar oturumu kapatma veya uygulama verilerini temizleme.
+Masaüstü kaynak sürümünde Araçlar → Senkronizasyon → Mobil ile eşitle, ardından
+Finans → Mobil finans sekmesinden ayı seç. Masaüstü borç defterine hareket eklenmez.
+
 ## Mevcut akış
 
 - E-posta/şifreyle giriş, oturum yenileme ve cihazdan çıkış.
@@ -48,8 +61,7 @@ işlemler aynı kimlikle tekrarlanır. Sürüm, hesap kimliği, çakışmalar ve
 kuyruğu profilin `data/sync/mobile.json` dosyasındadır.
 
 Telefon ve masaüstü aynı Supabase projesini ve mevcut `aos_apply_change` işlevini
-kullanır. Yeni SQL kurulumu gerekmez. Ders bağlantıları, odak günlüğü, belgeler ve
-finans kayıtları bu aktarımın dışındadır.
+kullanır. Görevler için yeni SQL kurulumu gerekmez. Ders bağlantıları, odak günlüğü, belgeler ve masaüstü borç defteri bu aktarımın dışındadır.
 
 ## Bilgisayarda deneme
 
@@ -128,7 +140,7 @@ Telefon adresi: https://berkayoltuluoglu.github.io/berkay-academic-os/
 Yayın yalnızca **Publish mobile web (Pages)** adlı `workflow_dispatch` akışı elle
 başlatıldığında yapılır. Master'a normal push yapmak mobil yayını tetiklemez.
 Akış mobil çekirdek ve paketleme testlerini çalıştırır, ardından
-`scripts/build-mobile.mjs` ile izin verilen 14 dosya ve `.nojekyll` dosyasını
+`scripts/build-mobile.mjs` ile izin verilen 15 dosya ve `.nojekyll` dosyasını
 hazırlar. Testler, yerel sunucu aracı, geliştirme kılavuzları, Supabase SQL'i ve
 masaüstü uygulaması Pages'e gönderilmez.
 

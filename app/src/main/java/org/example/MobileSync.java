@@ -14,6 +14,7 @@ final class MobileSync {
     interface Api {
         String account();
         List<Row> pull(long cursor) throws Exception;
+        default List<Row> finance(long cursor) throws Exception { return List.of(); }
         Row apply(Operation operation) throws Exception;
     }
     static final class VersionConflict extends IOException {}
@@ -32,7 +33,14 @@ final class MobileSync {
     record Preview(String account, int tasks, int lists, int activities, String fingerprint) {}
     record Result(boolean changed, List<Conflict> conflicts) {}
     private record State(int schema, String account, long cursor, Map<String,Base> bases,
-                         Map<String,Row> conflicts, List<Operation> pending) {}
+                         Map<String,Row> conflicts, List<Operation> pending, long financeCursor, Map<String, JsonNode> finance) {
+        State { if (finance == null) finance = new LinkedHashMap<>(); }
+    }
+
+    static Map<String,JsonNode> phoneFinance(Path root) throws IOException {
+        byte[] data = PlanningFiles.bytes(root, FILE);
+        return data == null ? Map.of() : JSON.readValue(data, State.class).finance;
+    }
 
     private final Path root;
     private final Api api;
@@ -45,7 +53,7 @@ final class MobileSync {
 
     private void load() throws IOException {
         baseline = PlanningFiles.bytes(root, FILE);
-        state = baseline == null ? new State(1, api.account(), 0, new LinkedHashMap<>(), new LinkedHashMap<>(), new ArrayList<>())
+        state = baseline == null ? new State(1, api.account(), 0, new LinkedHashMap<>(), new LinkedHashMap<>(), new ArrayList<>(), 0, new LinkedHashMap<>())
                 : JSON.readValue(baseline, State.class);
         check(state.schema == 1 && state.cursor >= 0 && state.bases != null && state.conflicts != null && state.pending != null,
                 "Mobil eşitleme dosyası geçersiz.");
@@ -85,6 +93,17 @@ final class MobileSync {
         boolean changed = false;
         List<Conflict> conflicts = new ArrayList<>();
         for (int attempt = 0; attempt < 2; attempt++) {
+            long financeCursor = state.financeCursor;
+            while (true) {
+                var page = api.finance(financeCursor);
+                for (Row row : page) {
+                    check(row.sequence > financeCursor, "Finans değişiklik sırası geçersiz.");
+                    financeCursor = row.sequence;
+                    if (row.value == null) state.finance.remove(row.key);
+                    else state.finance.put(row.key, row.value);
+                }
+                if (page.size() < 200) break;
+            }
             var incoming = new LinkedHashMap<>(state.conflicts);
             long cursor = state.cursor;
             while (true) {
@@ -135,7 +154,7 @@ final class MobileSync {
                 }
                 // Create lists before tasks, tasks before activities. Reverse for removals.
                 state.pending.sort(Comparator.comparingInt(MobileSync::order));
-                state = new State(1, state.account, cursor, state.bases, state.conflicts, state.pending);
+                state = new State(1, state.account, cursor, state.bases, state.conflicts, state.pending, financeCursor, state.finance);
                 byte[] next = JSON.writeValueAsBytes(state);
                 if (!changes.isEmpty() || !Arrays.equals(baseline, next)) profile.commit(changes, next);
                 baseline = next;

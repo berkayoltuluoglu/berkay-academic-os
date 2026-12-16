@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const publicFiles = Object.freeze([
-  'index.html', 'style.css', 'app.mjs', 'core.mjs', 'storage.mjs', 'api.mjs', 'config.js',
+  'index.html', 'style.css', 'app.mjs', 'core.mjs', 'finance.mjs', 'storage.mjs', 'api.mjs', 'config.js',
   'manifest.webmanifest', 'sw.js', 'assets/logo.png', 'assets/logo-256.png',
   'assets/logo-32.png', 'vendor/supabase.js', 'vendor/NOTICE.md',
 ]);

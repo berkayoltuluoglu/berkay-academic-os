@@ -48,6 +48,22 @@ class MobileSyncTest {
         }
     }
 
+    @Test void phoneFinanceIsCachedReadOnlyAndHonoursTombstones() throws Exception {
+        var api = new Server() {
+            @Override public List<Row> finance(long cursor) {
+                return cursor == 0 ? List.of(new Row("expense:a",1,1,JSON.createObjectNode().put("cents",1200)))
+                    : cursor == 1 ? List.of(new Row("expense:a",2,2,null)) : List.of();
+            }
+        };
+        var sync = new MobileSync(root, api);
+        sync.synchronize(sync.preview(), null);
+        assertEquals(1200, phoneFinance(root).get("expense:a").get("cents").asInt());
+        new MobileSync(root, api).synchronize(null, null);
+        assertTrue(phoneFinance(root).isEmpty());
+        assertTrue(api.rows.keySet().stream().noneMatch(k -> k.startsWith("expense:")));
+        assertFalse(Files.exists(root.resolve("data/finance/ledger.json")));
+    }
+
     private ObjectNode phoneTask(String title) throws IOException {
         var p = JSON.createObjectNode().put("description", "").put("title", title).putNull("date")
                 .put("listId","genel").put("priority","Normal").put("status","Bekliyor")
